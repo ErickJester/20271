@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Práctica 19 - Enviar SMS</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .caratula {
+    height: 225mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    page-break-after: always;
+  }
+  .caratula .escudo { font-size: 15px; letter-spacing: .04em; color: #444; margin-bottom: 4px; }
+  .caratula h1 { font-size: 22px; margin: 2px 0 0; font-weight: 700; }
+  .caratula h2 { font-size: 15px; font-weight: 500; color: #333; margin: 4px 0 40px; }
+  .caratula .tema-box {
+    border: 1.5px solid #333; border-radius: 8px; padding: 22px 30px; max-width: 480px; margin-bottom: 40px;
+  }
+  .caratula .tema-box .etiqueta { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin-bottom: 6px; }
+  .caratula .tema-box .tema { font-size: 16px; font-weight: 600; }
+  .caratula table { border-collapse: collapse; font-size: 13px; }
+  .caratula td { padding: 4px 12px; text-align: left; }
+  .caratula td.k { color: #555; text-align: right; font-weight: 600; }
+
+  section { margin-bottom: 22px; }
+  h2.sec {
+    font-size: 15px; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 2px solid #333; padding-bottom: 4px; margin: 0 0 12px;
+  }
+  h3 { font-size: 13.5px; margin: 16px 0 6px; }
+  h4 { font-size: 12.5px; margin: 10px 0 4px; }
+  h3, h4 { break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  code.inline { background: #eee; padding: 1px 4px; border-radius: 3px; }
+
+  .figura-sola { text-align: center; margin: 10px 0; }
+  .figura-sola figure { margin: 0; }
+  .figura-sola img { width: 44%; border: 1px solid #999; border-radius: 6px; }
+  .figura-sola figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .par, .rejilla { display: flex; gap: 14px; justify-content: center; margin: 10px 0; page-break-inside: avoid; }
+  .par figure { margin: 0; text-align: center; width: 36%; }
+  .rejilla figure { margin: 0; text-align: center; width: 30%; }
+  .par img, .rejilla img { width: 100%; border: 1px solid #999; border-radius: 6px; }
+  .par figcaption, .rejilla figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .biblio li { margin-bottom: 6px; }
+
+  pre { background:#f5f5f5; border:1px solid #ccc; border-radius:5px; padding:8px 10px; font-size:9.6px; line-height:1.35; white-space:pre-wrap; word-break:break-word; page-break-inside:auto; }
+  .nota { border-left:4px solid #888; background:#f4f4f4; padding:6px 10px; margin:8px 0; font-size:11.5px; }
+  .rejilla { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin:10px 0; }
+  .rejilla figure { width:30%; }
+</style>
+</head>
+<body>
+<div class="caratula">
+  <div class="escudo">INSTITUTO POLITÉCNICO NACIONAL</div>
+  <h1>Escuela Superior de Cómputo (ESCOM / UPIIZ)</h1>
+  <h2>Ingeniería en Sistemas Computacionales</h2>
+  <div class="tema-box"><div class="etiqueta">Tema</div><div class="tema">Envío de mensajes SMS con SmsManager</div></div>
+  <table>
+    <tr><td class="k">Asignatura:</td><td>Desarrollo de Aplicaciones Móviles Nativas</td></tr>
+    <tr><td class="k">Práctica:</td><td>Práctica 19</td></tr>
+    <tr><td class="k">Alumno:</td><td>Angel Frausto Robles</td></tr>
+    <tr><td class="k">Grupo:</td><td>7CM4</td></tr>
+    <tr><td class="k">Fecha:</td><td>28 de noviembre de 2026</td></tr>
+  </table>
+</div>
+
+<section>
+  <h2 class="sec">Introducción</h2>
+  <p>Android expone el envío de mensajes de texto a través de <code class="inline">android.telephony.SmsManager</code>, que delega la transmisión real en el <em>radio interface layer</em> (RIL) del dispositivo o, en un emulador, en su módem simulado. Para enviar un SMS basta el permiso en tiempo de ejecución <code class="inline">SEND_SMS</code> y una llamada a <code class="inline">sendTextMessage(numero, scAddress, mensaje, sentIntent, deliveryIntent)</code>; los dos últimos parámetros son <code class="inline">PendingIntent</code> opcionales que, si se pasan, permiten confirmar de forma asíncrona si el mensaje salió realmente o falló, en vez de asumir éxito solo porque la llamada no lanzó una excepción.</p>
+  <p>Objetivo: construir una app mínima de envío de SMS a partir de un snippet base provisto por el profesor, hacerla usable de verdad (número y mensaje capturables en pantalla, no un número fijo hardcodeado) y confirmar honestamente el resultado real del envío usando el <code class="inline">sentIntent</code>, en vez de mostrar «enviado» de forma incondicional.</p>
+</section>
+
+<section>
+  <h2 class="sec">Desarrollo</h2>
+  <h3>Entorno de trabajo</h3>
+  <p>Proyecto Java <em>EnviarMensajeSMS</em>, <code class="inline">minSdk 24</code> / <code class="inline">targetSdk 36</code>, mismo esquema de build que las prácticas anteriores. Único permiso declarado: <code class="inline">android.permission.SEND_SMS</code>.</p>
+
+  <h3>Interfaz y solicitud del permiso</h3>
+  <p>Se parte del snippet del profesor (botón «Enviar» + <code class="inline">SmsManager.sendTextMessage</code>), pero se reemplaza el número fijo <code class="inline">"XXXXXXXXXX"</code> por dos campos editables (número destino y mensaje), para poder probarlo de verdad en distintos escenarios sin recompilar. El permiso se solicita al arrancar la actividad:</p>
+  <div class="rejilla"><figure><img src="../screenshots/01_permiso_sms.png" alt="Diálogo pidiendo el permiso SEND_SMS."><figcaption>Fig. 1. Solicitud del permiso SEND_SMS.</figcaption></figure>
+<figure><img src="../screenshots/02_permiso_concedido.png" alt="Toast confirmando que el permiso fue concedido."><figcaption>Fig. 2. Permiso concedido.</figcaption></figure>
+<figure><img src="../screenshots/03_datos_capturados.png" alt="Campos de número y mensaje ya capturados en pantalla."><figcaption>Fig. 3. Número y mensaje capturados.</figcaption></figure></div>
+
+  <h3>Envío con confirmación real (sentIntent)</h3>
+  <p>El snippet original de la guía mostraba siempre «Mensaje Enviado» apenas <code class="inline">sendTextMessage()</code> regresaba sin lanzar una excepción, pero eso solo prueba que la llamada se entregó al método, no que el módem realmente la transmitió. Para no fabricar un resultado, se añadió un <code class="inline">BroadcastReceiver</code> registrado sobre un <code class="inline">PendingIntent</code> propio (acción <code class="inline">ACTION_SMS_SENT</code>), que lee el <code class="inline">resultCode</code> real que reporta la pila de telefonía:</p>
+  <pre>private void enviarMensaje(String numero, String mensaje) {
+    try {
+        SmsManager sms = SmsManager.getDefault();
+        PendingIntent sentPI = PendingIntent.getBroadcast(this, 0,
+                new Intent(ACTION_SMS_SENT), PendingIntent.FLAG_IMMUTABLE);
+        sms.sendTextMessage(numero, null, mensaje, sentPI, null);
+        Toast.makeText(getApplicationContext(),
+                "Mensaje entregado al modem, esperando confirmación…", Toast.LENGTH_SHORT).show();
+    } catch (Exception e) {
+        Toast.makeText(getApplicationContext(), "Mensaje no enviado, datos incorrectos.", Toast.LENGTH_LONG).show();
+    }
+}
+
+private final BroadcastReceiver smsSentReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String resultado;
+        switch (getResultCode()) {
+            case Activity.RESULT_OK:
+                resultado = "SMS confirmado por el modem (RESULT_OK)."; break;
+            case SmsManager.RESULT_ERROR_GENERIC_FAILURE:
+                resultado = "Fallo genérico al enviar."; break;
+            case SmsManager.RESULT_ERROR_NO_SERVICE:
+                resultado = "Sin servicio de red."; break;
+            case SmsManager.RESULT_ERROR_RADIO_OFF:
+                resultado = "Radio apagada."; break;
+            default:
+                resultado = "Código de resultado: " + getResultCode();
+        }
+        tvEstado.setText("Estado: " + resultado);
+    }
+};</pre>
+  <div class="nota"><strong>Detalle encontrado durante la prueba.</strong> El receptor se registró primero con <code class="inline">Context.RECEIVER_NOT_EXPORTED</code> (API 33+), siguiendo el hábito de no exportar receivers innecesariamente. Con eso, el estado nunca pasaba de «esperando envío…»: el broadcast de confirmación lo emite el proceso del sistema de telefonía (otro UID, no esta misma app), así que <code class="inline">NOT_EXPORTED</code> bloqueaba su entrega. Se corrigió a <code class="inline">Context.RECEIVER_EXPORTED</code>, que es el valor correcto quien recibe confirmaciones de un proceso del sistema sobre una acción propia y no genérica.</div>
+
+  <div class="rejilla"><figure><img src="../screenshots/04_enviado_al_modem.png" alt="Toast de entrega al modem, justo antes de recibir la confirmación."><figcaption>Fig. 4. Entregado al módem.</figcaption></figure>
+<figure><img src="../screenshots/05_confirmacion_ok.png" alt="Estado persistente en pantalla: SMS confirmado por el modem, RESULT_OK."><figcaption>Fig. 5. Confirmación real: RESULT_OK.</figcaption></figure></div>
+</section>
+
+<section>
+  <h2 class="sec">Conclusiones</h2>
+  <p>Enviar un SMS en Android es una llamada de una línea, pero confirmar honestamente que salió requiere el <code class="inline">sentIntent</code> y leer el <code class="inline">resultCode</code> real del módem, no solo la ausencia de una excepción. El bug más instructivo de la práctica no fue de telefonía sino de permisos de broadcast: un <code class="inline">BroadcastReceiver</code> que recibe confirmaciones de otro proceso del sistema (la pila de telefonía) necesita <code class="inline">RECEIVER_EXPORTED</code>, no <code class="inline">RECEIVER_NOT_EXPORTED</code>, aunque la intuición de "no exportar nada" suene más segura por defecto. La práctica cumplió el objetivo: un envío real confirmado por el módem, no un «enviado» asumido.</p>
+</section>
+
+<section>
+  <h2 class="sec">Bibliografía</h2>
+  <ul class="biblio">
+    <li>Material del profesor. <em>EnviarMensaje SMS.java</em> (snippet base), asignatura Desarrollo de Aplicaciones Móviles Nativas, IPN-ESCOM/UPIIZ.</li>
+    <li>Android Developers. <em>SmsManager</em>. developer.android.com/reference/android/telephony/SmsManager</li>
+    <li>Android Developers. <em>Broadcasts overview — Receiver exported state</em>. developer.android.com/guide/components/broadcasts</li>
+  </ul>
+</section>
+</body>
+</html>
