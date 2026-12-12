@@ -1,0 +1,301 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\newcommand{\captura}[2]{%
+	\IfFileExists{imagenes/#1}{\includegraphics[width=#2]{#1}}{%
+		\fbox{\parbox[c][2.2cm][c]{#2}{\centering\small\color{colorIPN}Captura pendiente:\\\texttt{\detokenize{#1}}}}}%
+}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+
+	{\color{colorIPN}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+	{\scshape\LARGE Instituto Politécnico Nacional}\\[0.2cm]
+	{\scshape\Large \color{colorESCOM}Escuela Superior de Cómputo}\\[0.35cm]
+	{\color{colorIPN}\rule{\linewidth}{0.5pt}}
+
+	\vspace{1.6cm}
+	{\large \color{colorESCOM}\MakeUppercase{Administración de Servicios en Red}\par}
+
+	\vspace{2cm}
+	\noindent
+	\begin{minipage}[t]{0.025\linewidth}
+		\color{colorESCOM}\rule{3.2pt}{3.6cm}
+	\end{minipage}%
+	\hspace{0.5cm}%
+	\begin{minipage}[t]{0.87\linewidth}
+		\raggedright\huge\bfseries\color{colorIPN} Práctica: Calidad de servicio (QoS) con LLQ
+	\end{minipage}
+
+	\vspace{2.8cm}
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabular}{r @{\hspace{0.6cm}} l}
+		{\bfseries\color{colorESCOM}Profesor:} & {\itshape\color{colorIPN} Marco Antonio Tenorio Marrón} \\
+		{\bfseries\color{colorESCOM}Alumnos:}  & {\itshape\color{colorIPN} Frausto Robles Angel} \\
+		 & {\itshape\color{colorIPN} Méndez Hernández Cristian} \\
+		 & {\itshape\color{colorIPN} Rodríguez Verdín Sandoval Vanesa} \\
+		{\bfseries\color{colorESCOM}Grupo:}    & {\itshape\color{colorIPN} 7CM3} \\
+	\end{tabular}
+
+	\vfill
+	{\color{colorIPN}\rule{0.25\linewidth}{0.5pt}}\\[0.25cm]
+	{\small\color{colorIPN}\today\par}
+	\vspace{1cm}
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	columns=fullflexible,
+	showstringspaces=false,
+	keepspaces,
+	breaklines=true
+}
+
+\section{\color{colorIPN}{Objetivo}}
+
+Aplicar LLQ (Low Latency Queuing) en la salida WAN de un router de sucursal, dentro de un shaper de 950 kbps que simula un enlace contratado de 1 Mbps, y comprobar que una llamada VoIP simulada con IP SLA mantiene su calidad aunque una transferencia masiva con iperf3 sature el enlace.
+
+\section{\color{colorIPN}{Topología}}
+
+Una sucursal con dos redes se conecta a la matriz a través de un proveedor de servicios. Las dos redes salen por la interfaz f1/0 de R-SUC, donde se forma la fila y se aplica LLQ. La llamada de voz viaja de PC-VOZ a R-MAT y la transferencia masiva de Maquinandome-1 a SRV-MAT-1.
+
+\begin{figure}[H]
+	\centering
+	\captura{00_topologia.png}{0.8\linewidth}
+	\caption{Topología de la práctica}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}llll@{}}
+		\toprule
+		Dispositivo & Tipo & Interfaz & Dirección IP \\
+		\midrule
+		PC-VOZ & Router c7200 & f0/0 & 192.168.10.10/24 \\
+		R-SUC & Router c7200 & f0/0 & 192.168.10.1/24 \\
+		 &  & f0/1 & 192.168.20.1/24 \\
+		 &  & f1/0 & 10.10.10.1/30 \\
+		R-ISP & Router c7200 & f0/0 & 10.10.10.2/30 \\
+		 &  & f1/0 & 20.20.20.1/30 \\
+		R-MAT & Router c7200 & f1/0 & 20.20.20.2/30 \\
+		 &  & f0/0 & 172.16.1.1/24 \\
+		Maquinandome-1 & VM Ubuntu & enp0s3 & 192.168.20.10/24 \\
+		SRV-MAT-1 & VM Ubuntu & enp0s3 & 172.16.1.10/24 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Dispositivos y direccionamiento}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Configuración inicial}}
+
+\begin{lstlisting}[caption={PC-VOZ}]
+configure terminal
+interface FastEthernet0/0
+ ip address 192.168.10.10 255.255.255.0
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 192.168.10.1
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={R-SUC}]
+configure terminal
+interface FastEthernet0/0
+ description LAN-VOZ
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+interface FastEthernet0/1
+ description LAN-RESPALDOS
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+exit
+interface FastEthernet1/0
+ description WAN-HACIA-ISP
+ ip address 10.10.10.1 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.10.10.2
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={R-ISP}]
+configure terminal
+interface FastEthernet0/0
+ description DESDE-SUCURSAL
+ ip address 10.10.10.2 255.255.255.252
+ no shutdown
+exit
+interface FastEthernet1/0
+ description HACIA-MATRIZ
+ ip address 20.20.20.1 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.10.0 255.255.255.0 10.10.10.1
+ip route 192.168.20.0 255.255.255.0 10.10.10.1
+ip route 172.16.1.0 255.255.255.0 20.20.20.2
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={R-MAT}]
+configure terminal
+interface FastEthernet1/0
+ description DESDE-ISP
+ ip address 20.20.20.2 255.255.255.252
+ no shutdown
+exit
+interface FastEthernet0/0
+ description LAN-SERVIDORES
+ ip address 172.16.1.1 255.255.255.0
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 20.20.20.1
+ip sla monitor responder
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Máquinas virtuales}]
+sudo systemctl stop NetworkManager
+sudo ip addr flush dev enp0s3
+sudo ip addr add 192.168.20.10/24 dev enp0s3
+sudo ip link set enp0s3 up
+sudo ip route replace default via 192.168.20.1
+
+sudo systemctl stop NetworkManager
+sudo ip addr flush dev enp0s3
+sudo ip addr add 172.16.1.10/24 dev enp0s3
+sudo ip link set enp0s3 up
+sudo ip route replace default via 172.16.1.1
+iperf3 -s
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Paso 1: llamada de voz con IP SLA}}
+
+PC-VOZ manda 1000 paquetes UDP al puerto 16384 de R-MAT, uno cada 20 ms, con el códec G.711. Al final calcula el retardo, el jitter, la pérdida y el MOS de la llamada.
+
+\begin{lstlisting}[caption={IP SLA en PC-VOZ}]
+configure terminal
+ip sla monitor 10
+ type jitter dest-ipaddr 172.16.1.1 dest-port 16384 codec g711ulaw
+exit
+ip sla monitor schedule 10 life forever start-time now
+end
+write memory
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Paso 2: LLQ en R-SUC}}
+
+La voz y los mensajes de control de IP SLA (UDP 1967) se clasifican con una ACL y salen por una fila de prioridad estricta de 200 kbps. Todo lo demás cae en \texttt{class-default}. El shaper de 950 kbps forma la fila en la interfaz de salida.
+
+\begin{lstlisting}[caption={LLQ y shaper en R-SUC}]
+configure terminal
+ip access-list extended ACL-VOZ
+ permit udp any any eq 16384
+ permit udp any any eq 1967
+exit
+class-map match-all CM-VOZ
+ match access-group name ACL-VOZ
+exit
+policy-map PM-LLQ
+ class CM-VOZ
+  priority 200
+ exit
+exit
+policy-map PM-SHAPE-LLQ
+ class class-default
+  shape average 950000
+  service-policy PM-LLQ
+ exit
+exit
+interface FastEthernet1/0
+ load-interval 30
+ service-policy output PM-SHAPE-LLQ
+exit
+end
+write memory
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Paso 3: saturación con iperf3}}
+
+\begin{lstlisting}[caption={Transferencia masiva a 2 Mbps durante 90 segundos}]
+clear counters FastEthernet1/0
+
+iperf3 -c 172.16.1.10 -u -b 2M -t 90
+\end{lstlisting}
+
+\section{\color{colorIPN}{Evidencias}}
+
+\subsection{\color{colorESCOM}{Conectividad}}
+
+\begin{figure}[H]
+	\centering
+	\captura{01_ping_vms.png}{0.75\linewidth}
+	\caption{Conexión entre Maquinandome-1 y SRV-MAT-1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{02_pcvoz_ping_traceroute.png}{0.75\linewidth}
+	\caption{Conectividad y ruta de la llamada de voz}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Llamada de voz}}
+
+\begin{figure}[H]
+	\centering
+	\captura{03_ipsla_configuracion.png}{0.8\linewidth}
+	\caption{Configuración de la llamada simulada}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{04_ipsla_estadisticas.png}{0.8\linewidth}
+	\caption{Calidad de la llamada con el enlace saturado}
+\end{figure}
+
+\subsection{\color{colorESCOM}{LLQ en R-SUC}}
+
+\begin{figure}[H]
+	\centering
+	\captura{05_policy_map.png}{0.85\linewidth}
+	\caption{Operación del shaper y de LLQ en R-SUC}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Transferencia masiva}}
+
+\begin{figure}[H]
+	\centering
+	\captura{06_iperf_cliente.png}{0.8\linewidth}\\[0.3cm]
+	\captura{07_iperf_servidor.png}{0.8\linewidth}
+	\caption{Resumen de iperf3 en cliente y servidor}
+\end{figure}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+LLQ no aumenta el ancho de banda del enlace: la transferencia de iperf3 sigue perdiendo paquetes. Lo que hace es decidir quién sale primero. La voz va a una fila de prioridad estricta y la transferencia se queda con lo que sobra, por eso la llamada conserva su calidad aunque el enlace esté saturado.
+
+\end{document}
