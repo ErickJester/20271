@@ -1,0 +1,266 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\newcommand{\captura}[2]{%
+	\IfFileExists{imagenes/#1}{\includegraphics[width=#2]{#1}}{%
+		\fbox{\parbox[c][2.2cm][c]{#2}{\centering\small\color{colorIPN}Captura pendiente:\\\texttt{\detokenize{#1}}}}}%
+}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+
+	{\color{colorIPN}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+	{\scshape\LARGE Instituto Politécnico Nacional}\\[0.2cm]
+	{\scshape\Large \color{colorESCOM}Escuela Superior de Cómputo}\\[0.35cm]
+	{\color{colorIPN}\rule{\linewidth}{0.5pt}}
+
+	\vspace{1.6cm}
+	{\large \color{colorESCOM}\MakeUppercase{Administración de Servicios en Red}\par}
+
+	\vspace{2cm}
+	\noindent
+	\begin{minipage}[t]{0.025\linewidth}
+		\color{colorESCOM}\rule{3.2pt}{3.6cm}
+	\end{minipage}%
+	\hspace{0.5cm}%
+	\begin{minipage}[t]{0.87\linewidth}
+		\raggedright\huge\bfseries\color{colorIPN} Práctica: NAT con sobrecarga (PAT)
+	\end{minipage}
+
+	\vspace{2.8cm}
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabular}{r @{\hspace{0.6cm}} l}
+		{\bfseries\color{colorESCOM}Profesor:} & {\itshape\color{colorIPN} Marco Antonio Tenorio Marrón} \\
+		{\bfseries\color{colorESCOM}Alumnos:}  & {\itshape\color{colorIPN} Frausto Robles Angel} \\
+		 & {\itshape\color{colorIPN} Méndez Hernández Cristian} \\
+		 & {\itshape\color{colorIPN} Rodríguez Verdín Sandoval Vanesa} \\
+		{\bfseries\color{colorESCOM}Grupo:}    & {\itshape\color{colorIPN} 7CM3} \\
+	\end{tabular}
+
+	\vfill
+	{\color{colorIPN}\rule{0.25\linewidth}{0.5pt}}\\[0.25cm]
+	{\small\color{colorIPN}\today\par}
+	\vspace{1cm}
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	columns=fixed,
+	showstringspaces=false,
+	keepspaces,
+	breaklines=true
+}
+
+\section{\color{colorIPN}{Introducción}}
+
+PAT, o NAT con sobrecarga, permite que varios equipos con direcciones privadas salgan a una red externa compartiendo una sola dirección pública. El router de borde distingue cada conversación por el número de puerto de origen en TCP y UDP, y lo cambia cuando dos equipos usan el mismo.
+
+\section{\color{colorIPN}{Objetivo}}
+
+Implementar y comprobar PAT en GNS3, de modo que equipos de dos subredes internas accedan a servicios externos mediante TCP y UDP usando una única dirección IP pública.
+
+\section{\color{colorIPN}{Topología}}
+
+La red interna tiene dos departamentos, Ventas y Soporte, unidos por R-interno. R-borde aplica PAT hacia R-ISP, que simula un servidor en 8.8.8.8.
+
+\begin{figure}[H]
+	\centering
+	\captura{00_topologia.png}{0.9\linewidth}
+	\caption{Topología completa en GNS3}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lll@{}}
+		\toprule
+		Equipo & Interfaz & Dirección IP \\
+		\midrule
+		R-interno & f0/0 & 192.168.10.1/24 \\
+		R-interno & f1/0 & 192.168.20.1/24 \\
+		R-interno & f0/1 & 10.0.0.1/30 \\
+		R-borde & f0/0 (inside) & 10.0.0.2/30 \\
+		R-borde & f0/1 (outside) & 200.50.10.1/30 \\
+		R-ISP & f0/0 & 200.50.10.2/30 \\
+		R-ISP & Loopback0 & 8.8.8.8/32 \\
+		PC1 & e0 & 192.168.10.10/24 \\
+		PC2 & e0 & 192.168.10.20/24 \\
+		PC3 & e0 & 192.168.20.10/24 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Direccionamiento}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\begin{lstlisting}[caption={Configuración de R-ISP}]
+enable
+configure terminal
+hostname R-ISP
+interface f0/0
+ ip address 200.50.10.2 255.255.255.252
+ no shutdown
+interface loopback0
+ ip address 8.8.8.8 255.255.255.255
+exit
+ip http server
+ip dns server
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de R-interno}]
+enable
+configure terminal
+hostname R-interno
+interface f0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface f1/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+interface f0/1
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.0.0.2
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de R-borde}]
+enable
+configure terminal
+hostname R-borde
+interface f0/0
+ ip address 10.0.0.2 255.255.255.252
+ ip nat inside
+ no shutdown
+interface f0/1
+ ip address 200.50.10.1 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 200.50.10.2
+ip route 192.168.10.0 255.255.255.0 10.0.0.1
+ip route 192.168.20.0 255.255.255.0 10.0.0.1
+access-list 1 permit 192.168.10.0 0.0.0.255
+access-list 1 permit 192.168.20.0 0.0.0.255
+ip nat inside source list 1 interface f0/1 overload
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de las PCs}]
+PC1> ip 192.168.10.10 255.255.255.0 192.168.10.1
+PC2> ip 192.168.10.20 255.255.255.0 192.168.10.1
+PC3> ip 192.168.20.10 255.255.255.0 192.168.20.1
+\end{lstlisting}
+
+\section{\color{colorIPN}{Evidencias}}
+
+\subsection{\color{colorESCOM}{Configuración y conectividad}}
+
+\begin{figure}[H]
+	\centering
+	\captura{01_R-ISP_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{02_R-interno_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{03_R-borde_interfaces.png}{0.7\linewidth}
+	\caption{\texttt{show ip interface brief} en los tres routers}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{04_PC1.png}{0.31\linewidth}\hfill
+	\captura{05_PC2.png}{0.31\linewidth}\hfill
+	\captura{06_PC3.png}{0.31\linewidth}
+	\caption{\texttt{show ip} en PC1, PC2 y PC3}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Prueba 1: colisión de puertos en TCP}}
+
+PC1 y PC2 envían tráfico TCP al puerto 80 usando el mismo puerto de origen, 5000. Se espera que R-borde conserve el 5000 para una y asigne otro puerto a la segunda.
+
+\begin{lstlisting}
+PC1> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+PC2> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+R-borde# show ip nat translations
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{07_ping_tcp_PC1.png}{0.48\linewidth}\hfill
+	\captura{08_ping_tcp_PC2.png}{0.48\linewidth}\\[0.3cm]
+	\captura{09_tabla_nat_tcp.png}{0.9\linewidth}
+	\caption{Sesiones TCP y tabla de traducciones}
+\end{figure}
+
+R-borde conservó el puerto 5000 para PC1 (192.168.10.10) y asignó el 1027 a PC2 (192.168.10.20), que había pedido el mismo puerto de origen. Las dos comparten la dirección pública 200.50.10.1 y se distinguen solo por el puerto. El número concreto del segundo puerto depende de las pruebas anteriores.
+
+\subsection{\color{colorESCOM}{Prueba 2: orden invertido}}
+
+Se limpia la tabla y se repite la prueba enviando primero desde PC2.
+
+\begin{lstlisting}
+R-borde# clear ip nat translation *
+PC2> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+PC1> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{10_tabla_nat_invertida.png}{0.9\linewidth}
+	\caption{Tabla de traducciones con PC2 primero}
+\end{figure}
+
+Al invertir el orden, el puerto 5000 lo obtuvo PC2, que llegó primero, y PC1 recibió el 1028. La preservación del puerto la gana quien abre antes la sesión, sin preferencia por ningún equipo.
+
+\subsection{\color{colorESCOM}{Prueba 3: TCP y UDP desde ambas subredes}}
+
+PC3, de la subred de Soporte, envía tráfico UDP al puerto 53 con el mismo puerto de origen. Como TCP y UDP manejan puertos independientes, no se espera colisión.
+
+\begin{lstlisting}
+R-borde# clear ip nat translation *
+PC1> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+PC2> ping 8.8.8.8 -P 6 -s 5000 -p 80 -c 1
+PC3> ping 8.8.8.8 -P 17 -s 5000 -p 53 -c 3
+R-borde# show ip nat translations
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{11_ping_udp_PC3.png}{0.42\linewidth}\\[0.3cm]
+	\captura{12_tabla_nat_tcp_udp.png}{0.9\linewidth}
+	\caption{Tráfico UDP de PC3 y tabla con ambos protocolos}
+\end{figure}
+
+La tabla muestra tres traducciones: PC1 en TCP 5000, PC2 en TCP 1029 y PC3, de la otra subred, en UDP 5000. PC3 conserva el 5000 aunque PC1 ya lo usa, porque TCP y UDP tienen espacios de puertos independientes. El ping UDP marca \texttt{timeout} porque el router simulado no responde a ese datagrama, pero la traducción confirma que el paquete cruzó R-borde.
+
+\begin{figure}[H]
+	\centering
+	\captura{13_nat_statistics.png}{0.6\linewidth}
+	\caption{\texttt{show ip nat statistics} en R-borde}
+\end{figure}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+PAT permite que equipos de subredes distintas salgan con una sola dirección pública. La tabla de traducciones es la pieza central: asocia cada dirección y puerto privados con un puerto en la dirección pública, y gracias a ella las respuestas regresan al equipo correcto. Las rutas estáticas son indispensables, porque sin la ruta de retorno hacia las redes internas el router de borde no podría entregar las respuestas ya traducidas. PAT oculta el direccionamiento interno, pero no sustituye a un firewall.
+
+\end{document}
