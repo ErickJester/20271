@@ -100,7 +100,7 @@
 <section>
   <h2 class="sec">Desarrollo</h2>
   <h3>Entorno de trabajo</h3>
-  <p>Un solo proyecto, <em>Camara</em>, con un menú (<code class="inline">MainActivity</code>) que abre las tres pantallas: <code class="inline">Ejemplo1Activity</code> y <code class="inline">Ejemplo2Activity</code> en Java, y <code class="inline">CamaraComposeActivity</code> en Kotlin con Compose. Se ejecutó en el emulador de Android Studio (API 36) y se compiló con <code class="inline">minSdk 29</code>. Cada pantalla lleva mi nombre como encabezado para identificar las capturas.</p>
+  <p>Un solo proyecto, <em>Camara</em>, con un menú (<code class="inline">MainActivity</code>) que abre las tres pantallas: <code class="inline">Ejemplo1Activity</code> y <code class="inline">Ejemplo2Activity</code> en Java, y <code class="inline">CamaraComposeActivity</code> en Kotlin con Compose. Se ejecutó en el emulador de Android Studio (API 36), con la cámara web de la PC como cámara trasera del emulador (<code class=\"inline\">-camera-back webcam0</code>), y se compiló con <code class="inline">minSdk 29</code>. Cada pantalla lleva mi nombre como encabezado para identificar las capturas.</p>
   <div class="nota"><strong>Adaptaciones al material del profesor.</strong> El código de la guía es de versiones antiguas de Android y no funciona tal cual en una versión actual:
     <ul>
       <li><code class="inline">Uri.fromFile()</code> y la carpeta pública de <code class="inline">Environment.getExternalStoragePublicDirectory</code> ya no se pueden entregar a la app de cámara (provocan <code class="inline">FileUriExposedException</code> y el almacenamiento está restringido). En su lugar se crea la foto con <code class="inline">MediaStore</code> (<code class="inline">Pictures/misfotos</code>) y se pasa ese <code class="inline">Uri</code> en <code class="inline">EXTRA_OUTPUT</code>. Así la foto aparece en la Galería y no hace falta <code class="inline">WRITE_EXTERNAL_STORAGE</code>.</li>
@@ -224,12 +224,15 @@ public class Ejemplo1Activity extends Activity {
 }</pre>
   <div class="rejilla "><figure><img src="../screenshots/01_menu.png" alt="Menú de la práctica."><figcaption>Fig. 1. Menú de la práctica.</figcaption></figure>
 <figure><img src="../screenshots/02_ej1_inicio.png" alt="Ejemplo 1: pantalla inicial."><figcaption>Fig. 2. Ejemplo 1: pantalla inicial.</figcaption></figure>
-<figure><img src="../screenshots/03_ej1_camara.png" alt="Se abre la cámara del emulador."><figcaption>Fig. 3. Se abre la cámara del emulador.</figcaption></figure></div>
+<figure><img src="../screenshots/03_ej1_camara.png" alt="Se abre la cámara (webcam de la PC conectada al emulador)."><figcaption>Fig. 3. Se abre la cámara (webcam de la PC conectada al emulador).</figcaption></figure></div>
   <div class="rejilla "><figure><img src="../screenshots/04_ej1_confirmar.png" alt="Foto tomada: se confirma con Done."><figcaption>Fig. 4. Foto tomada: se confirma con Done.</figcaption></figure>
 <figure><img src="../screenshots/05_ej1_resultado.png" alt="La foto se muestra y se indica su ubicación."><figcaption>Fig. 5. La foto se muestra y se indica su ubicación.</figcaption></figure></div>
   <p>Para verificar que la foto se guardó en la carpeta <code class="inline">misfotos</code>, se listó el directorio con <code class="inline">adb shell ls -l /sdcard/Pictures/misfotos</code>:</p>
-  <pre>total 76
--rwxrwx--- 1 u0_a193 media_rw 72968 2026-11-09 02:01 pic_20261109020103.jpg</pre>
+  <pre>total 480
+-rwxrwx--- 1 u0_a193 media_rw  72968 2026-11-09 02:01 pic_20261109020103.jpg
+-rwxrwx--- 1 u0_a193 media_rw  71882 2026-11-09 02:02 pic_20261109020232.jpg
+-rwxrwx--- 1 u0_a193 media_rw  71882 2026-11-09 02:04 pic_20261109020447.jpg
+-rwxrwx--- 1 u0_a193 media_rw 251759 2026-11-09 03:33 pic_20261109033304.jpg</pre>
 
   <h3>Ejemplo 2. Vista previa, imagen completa o galería</h3>
   <p>Un <code class="inline">RadioGroup</code> con tres opciones decide qué Intent se lanza. Con la <em>vista previa</em> la cámara devuelve una miniatura en el extra <code class="inline">data</code>; con la <em>imagen completa</em> la cámara escribe en el <code class="inline">Uri</code> indicado; con la <em>galería</em> el selector del sistema devuelve el <code class="inline">Uri</code> de la imagen elegida.</p>

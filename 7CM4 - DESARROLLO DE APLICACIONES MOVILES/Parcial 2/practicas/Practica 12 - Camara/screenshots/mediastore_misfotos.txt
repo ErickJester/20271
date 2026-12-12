@@ -1,2 +1,5 @@
-﻿total 76
--rwxrwx--- 1 u0_a193 media_rw 72968 2026-11-09 02:01 pic_20261109020103.jpg
+﻿total 480
+-rwxrwx--- 1 u0_a193 media_rw  72968 2026-11-09 02:01 pic_20261109020103.jpg
+-rwxrwx--- 1 u0_a193 media_rw  71882 2026-11-09 02:02 pic_20261109020232.jpg
+-rwxrwx--- 1 u0_a193 media_rw  71882 2026-11-09 02:04 pic_20261109020447.jpg
+-rwxrwx--- 1 u0_a193 media_rw 251759 2026-11-09 03:33 pic_20261109033304.jpg
