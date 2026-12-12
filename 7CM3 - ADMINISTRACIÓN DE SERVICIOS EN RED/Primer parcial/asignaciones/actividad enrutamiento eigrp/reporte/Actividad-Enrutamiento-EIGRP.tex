@@ -1,0 +1,393 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[fleqn]{mathtools}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage{nccmath}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{float}
+\usepackage{csquotes}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+% Inserta la captura si el archivo existe; si no, deja un recuadro visible
+\newcommand{\captura}[2]{%
+	\IfFileExists{imagenes/#1}{\includegraphics[width=#2]{#1}}{%
+		\fbox{\parbox[c][2.2cm][c]{#2}{\centering\small\color{colorIPN}Captura pendiente:\\\texttt{\detokenize{#1}}}}}%
+}
+
+\begin{document}
+%#########################################################
+\begin{titlepage}
+	\centering
+
+	{\color{colorIPN}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+	{\scshape\LARGE Instituto Politécnico Nacional}\\[0.2cm]
+	{\scshape\Large \color{colorESCOM}Escuela Superior de Cómputo}\\[0.35cm]
+	{\color{colorIPN}\rule{\linewidth}{0.5pt}}
+
+	\vspace{1.6cm}
+	{\large \color{colorESCOM}\MakeUppercase{Administración de Servicios en Red}\par}
+
+	\vspace{2cm}
+	\noindent
+	\begin{minipage}[t]{0.025\linewidth}
+		\color{colorESCOM}\rule{3.2pt}{3.6cm}
+	\end{minipage}%
+	\hspace{0.5cm}%
+	\begin{minipage}[t]{0.87\linewidth}
+		\raggedright\huge\bfseries\color{colorIPN} Actividad: Enrutamiento EIGRP
+	\end{minipage}
+
+	\vspace{2.8cm}
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabular}{r @{\hspace{0.6cm}} l}
+		{\bfseries\color{colorESCOM}Profesor:} & {\itshape\color{colorIPN} Marco Antonio Tenorio Marrón} \\
+		{\bfseries\color{colorESCOM}Alumno:}   & {\itshape\color{colorIPN} Angel Frausto Robles} \\
+		{\bfseries\color{colorESCOM}Boleta:}   & {\itshape\color{colorIPN} 2019630177} \\
+		{\bfseries\color{colorESCOM}Grupo:}    & {\itshape\color{colorIPN} 7CM3} \\
+	\end{tabular}
+
+	\vfill
+	{\color{colorIPN}\rule{0.25\linewidth}{0.5pt}}\\[0.25cm]
+	{\small\color{colorIPN}\today\par}
+	\vspace{1cm}
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	tabsize=4,
+	columns=fixed,
+	showstringspaces=false,
+	showtabs=false,
+	keepspaces,
+	commentstyle=\color{Violet},
+	keywordstyle=\color{colorIPN} \bfseries,
+	stringstyle=\color{colorESCOM},
+	breaklines=true,
+	extendedchars=true,
+	inputencoding=utf8,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\pagenumbering{arabic}
+
+%################################################
+\section{\color{colorIPN}{Objetivo}}
+
+Configurar el direccionamiento IP y el protocolo de enrutamiento dinámico EIGRP en cinco routers conectados en estrella, de modo que las cinco redes locales, cada una con dos equipos finales, se comuniquen entre sí, y comprobar la operación del protocolo con las tablas de vecinos y de ruteo y con pruebas de conectividad.
+
+%################################################
+\section{\color{colorIPN}{Topología}}
+
+Cinco routers (R1 a R5) se enlazan entre sí con redes punto a punto /30 formando una estrella. Cada router atiende una LAN /26 mediante un switch, con dos PCs.
+
+\begin{figure}[H]
+	\centering
+	\captura{00_topologia.png}{0.95\linewidth}
+	\caption{Topología en GNS3 con todos los dispositivos en ejecución}
+	\label{img:topologia}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lllll@{}}
+		\toprule
+		Red & Dirección de red & Router (f1/1) & PCs & Switch \\
+		\midrule
+		Red 1 & 192.168.10.0/26 & R1: 192.168.10.1 & PC1 .10, PC2 .11 & Switch1 \\
+		Red 2 & 192.168.20.0/26 & R2: 192.168.20.1 & PC3 .10, PC4 .11 & Switch2 \\
+		Red 3 & 192.168.30.0/26 & R5: 192.168.30.1 & PC9 .10, PC10 .11 & Switch5 \\
+		Red 4 & 192.168.40.0/26 & R3: 192.168.40.1 & PC5 .10, PC6 .11 & Switch3 \\
+		Red 5 & 192.168.50.0/26 & R4: 192.168.50.1 & PC7 .10, PC8 .11 & Switch4 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Redes locales}
+	\label{tab:lan}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lllll@{}}
+		\toprule
+		Enlace & Red & Extremo A & Extremo B \\
+		\midrule
+		R1--R3 & 10.10.10.0/30  & R1 f0/0: 10.10.10.1  & R3 f0/0: 10.10.10.2 \\
+		R1--R4 & 10.10.10.4/30  & R1 f1/0: 10.10.10.5  & R4 f0/0: 10.10.10.6 \\
+		R2--R4 & 10.10.10.8/30  & R2 f1/0: 10.10.10.9  & R4 f1/0: 10.10.10.10 \\
+		R2--R5 & 10.10.10.12/30 & R2 f0/0: 10.10.10.13 & R5 f0/0: 10.10.10.14 \\
+		R3--R5 & 10.10.10.16/30 & R3 f1/0: 10.10.10.17 & R5 f1/0: 10.10.10.18 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Enlaces entre routers}
+	\label{tab:enlaces}
+\end{table}
+
+Las redes locales usan la máscara 255.255.255.192 (/26, 62 hosts útiles) y los enlaces entre routers la máscara 255.255.255.252 (/30, 2 hosts útiles, uno por cada extremo).
+
+%################################################
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Configuración de los routers}}
+
+En cada router se asignó la dirección de cada interfaz y se activó EIGRP con el sistema autónomo 1. Los puntos relevantes de la configuración son:
+
+\begin{itemize}
+	\item \texttt{network 10.10.10.0 0.0.0.255} activa EIGRP en todas las interfaces de enlace, ya que todas caen dentro de 10.10.10.0/24. El argumento \texttt{0.0.0.255} es una máscara \textit{wildcard}, el inverso de una máscara de subred.
+	\item \texttt{network} con la LAN y \texttt{0.0.0.63} (wildcard de /26) anuncia la red local del router.
+	\item \texttt{no auto-summary} evita que EIGRP resuma las subredes a su clase, lo que rompería el ruteo entre las subredes /30 y /26.
+	\item \texttt{passive-interface f1/1} deja de enviar mensajes EIGRP hacia la LAN, donde solo hay PCs. La red se sigue anunciando por las demás interfaces.
+\end{itemize}
+
+\begin{lstlisting}[language=bash, caption={Configuración de R1}]
+enable
+configure terminal
+hostname R1
+interface f1/1
+ ip address 192.168.10.1 255.255.255.192
+ no shutdown
+interface f0/0
+ ip address 10.10.10.1 255.255.255.252
+ no shutdown
+interface f1/0
+ ip address 10.10.10.5 255.255.255.252
+ no shutdown
+exit
+router eigrp 1
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ network 192.168.10.0 0.0.0.63
+ passive-interface f1/1
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Configuración de R2}]
+enable
+configure terminal
+hostname R2
+interface f1/1
+ ip address 192.168.20.1 255.255.255.192
+ no shutdown
+interface f1/0
+ ip address 10.10.10.9 255.255.255.252
+ no shutdown
+interface f0/0
+ ip address 10.10.10.13 255.255.255.252
+ no shutdown
+exit
+router eigrp 1
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ network 192.168.20.0 0.0.0.63
+ passive-interface f1/1
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Configuración de R3}]
+enable
+configure terminal
+hostname R3
+interface f1/1
+ ip address 192.168.40.1 255.255.255.192
+ no shutdown
+interface f0/0
+ ip address 10.10.10.2 255.255.255.252
+ no shutdown
+interface f1/0
+ ip address 10.10.10.17 255.255.255.252
+ no shutdown
+exit
+router eigrp 1
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ network 192.168.40.0 0.0.0.63
+ passive-interface f1/1
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Configuración de R4}]
+enable
+configure terminal
+hostname R4
+interface f1/1
+ ip address 192.168.50.1 255.255.255.192
+ no shutdown
+interface f0/0
+ ip address 10.10.10.6 255.255.255.252
+ no shutdown
+interface f1/0
+ ip address 10.10.10.10 255.255.255.252
+ no shutdown
+exit
+router eigrp 1
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ network 192.168.50.0 0.0.0.63
+ passive-interface f1/1
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Configuración de R5}]
+enable
+configure terminal
+hostname R5
+interface f1/1
+ ip address 192.168.30.1 255.255.255.192
+ no shutdown
+interface f0/0
+ ip address 10.10.10.14 255.255.255.252
+ no shutdown
+interface f1/0
+ ip address 10.10.10.18 255.255.255.252
+ no shutdown
+exit
+router eigrp 1
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ network 192.168.30.0 0.0.0.63
+ passive-interface f1/1
+end
+write memory
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Configuración de las PCs (VPCS)}}
+
+Cada PC se configura con su IP, máscara y puerta de enlace (la interfaz f1/1 de su router) en un solo comando, y se guarda con \texttt{save}. La máscara de las PCs también es 255.255.255.192.
+
+\begin{lstlisting}[language=bash, caption={Configuración de las diez PCs}]
+PC1>  ip 192.168.10.10 255.255.255.192 192.168.10.1
+PC2>  ip 192.168.10.11 255.255.255.192 192.168.10.1
+PC3>  ip 192.168.20.10 255.255.255.192 192.168.20.1
+PC4>  ip 192.168.20.11 255.255.255.192 192.168.20.1
+PC5>  ip 192.168.40.10 255.255.255.192 192.168.40.1
+PC6>  ip 192.168.40.11 255.255.255.192 192.168.40.1
+PC7>  ip 192.168.50.10 255.255.255.192 192.168.50.1
+PC8>  ip 192.168.50.11 255.255.255.192 192.168.50.1
+PC9>  ip 192.168.30.10 255.255.255.192 192.168.30.1
+PC10> ip 192.168.30.11 255.255.255.192 192.168.30.1
+\end{lstlisting}
+
+%################################################
+\section{\color{colorIPN}{Evidencias}}
+
+\subsection{\color{colorESCOM}{Tabla de interfaces}}
+
+Se obtuvo con \texttt{show ip interface brief | exclude unassigned}, que oculta las interfaces sin dirección. Las interfaces usadas de cada router deben estar en estado \texttt{up/up}.
+
+\begin{figure}[H]
+	\centering
+	\captura{01a_R1_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{02a_R2_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{03a_R3_interfaces.png}{0.7\linewidth}
+	\caption{Tabla de interfaces de R1, R2 y R3}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{04a_R4_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{05a_R5_interfaces.png}{0.7\linewidth}
+	\caption{Tabla de interfaces de R4 y R5}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Vecinos EIGRP}}
+
+El comando \texttt{show ip eigrp neighbors} muestra los routers con los que se estableció adyacencia. Cada router tiene dos enlaces, por lo que debe listar dos vecinos.
+
+\begin{figure}[H]
+	\centering
+	\captura{01c_R1_vecinos.png}{0.7\linewidth}\\[0.3cm]
+	\captura{02c_R2_vecinos.png}{0.7\linewidth}\\[0.3cm]
+	\captura{03c_R3_vecinos.png}{0.7\linewidth}
+	\caption{Vecinos EIGRP de R1, R2 y R3}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{04c_R4_vecinos.png}{0.7\linewidth}\\[0.3cm]
+	\captura{05c_R5_vecinos.png}{0.7\linewidth}
+	\caption{Vecinos EIGRP de R4 y R5}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Tabla de ruteo}}
+
+Se obtuvo con \texttt{show ip route}. Las rutas con \textbf{C} son directamente conectadas y las marcadas con \textbf{D} fueron aprendidas por EIGRP. Cada router debe aprender las cuatro LAN remotas y los enlaces /30 que no toca directamente.
+
+\begin{figure}[H]
+	\centering
+	\captura{01b_R1_ruteo.png}{0.8\linewidth}\\[0.3cm]
+	\captura{02b_R2_ruteo.png}{0.8\linewidth}
+	\caption{Tabla de ruteo de R1 y R2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{03b_R3_ruteo.png}{0.8\linewidth}\\[0.3cm]
+	\captura{04b_R4_ruteo.png}{0.8\linewidth}
+	\caption{Tabla de ruteo de R3 y R4}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{05b_R5_ruteo.png}{0.8\linewidth}
+	\caption{Tabla de ruteo de R5}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Configuración de cada PC}}
+
+\begin{figure}[H]
+	\centering
+	\captura{06_PC1_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC2_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC3_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC4_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC5_config.png}{0.19\linewidth}\\[0.3cm]
+	\captura{06_PC6_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC7_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC8_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC9_config.png}{0.19\linewidth}\hfill
+	\captura{06_PC10_config.png}{0.19\linewidth}
+	\caption{Comando \texttt{show ip} en PC1 a PC10 (de izquierda a derecha, PC1 a PC5 arriba)}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Prueba de comunicación entre equipos finales}}
+
+Se probó \texttt{ping} desde una PC de cada red hacia una PC de cada una de las otras cuatro redes. En todas las pruebas los últimos paquetes responden, con \texttt{ttl=62} cuando el paquete atraviesa dos routers y \texttt{ttl=61} cuando atraviesa tres (el paquete sale con TTL 64 y cada router le resta 1). En varias pruebas los primeros paquetes aparecen como \texttt{timeout}: es normal mientras se resuelven las direcciones ARP en cada salto.
+
+\begin{figure}[H]
+	\centering
+	\captura{07_ping_PC1.png}{0.48\linewidth}\hfill
+	\captura{07_ping_PC3.png}{0.48\linewidth}\\[0.3cm]
+	\captura{07_ping_PC9.png}{0.48\linewidth}\hfill
+	\captura{07_ping_PC5.png}{0.48\linewidth}\\[0.3cm]
+	\captura{07_ping_PC7.png}{0.48\linewidth}
+	\caption{Pings desde PC1, PC3, PC9, PC5 y PC7 hacia las redes remotas}
+\end{figure}
+
+%################################################
+\section{\color{colorIPN}{Conclusiones}}
+
+EIGRP permite que los cinco routers aprendan las redes de los demás sin declarar a mano cada ruta: basta anunciar las redes propias con \texttt{network} y los vecinos intercambian la información. Frente al ruteo estático, la tabla se mantiene sola y, si hay varios caminos de igual costo entre dos redes, EIGRP reparte el tráfico entre ellos. Dos detalles de configuración fueron determinantes: usar máscaras wildcard en \texttt{network}, que es lo que EIGRP espera, y desactivar el resumen automático con \texttt{no auto-summary}, sin el cual las subredes /30 y /26 se resumirían a su clase y el ruteo entre ellas fallaría. Marcar como pasivas las interfaces hacia las LAN evita enviar mensajes de protocolo donde solo hay equipos finales.
+
+\end{document}

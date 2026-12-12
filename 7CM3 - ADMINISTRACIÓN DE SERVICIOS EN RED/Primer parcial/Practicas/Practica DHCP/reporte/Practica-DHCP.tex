@@ -1,0 +1,270 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\newcommand{\captura}[2]{%
+	\IfFileExists{imagenes/#1}{\includegraphics[width=#2]{#1}}{%
+		\fbox{\parbox[c][2.2cm][c]{#2}{\centering\small\color{colorIPN}Captura pendiente:\\\texttt{\detokenize{#1}}}}}%
+}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+
+	{\color{colorIPN}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+	{\scshape\LARGE Instituto Politécnico Nacional}\\[0.2cm]
+	{\scshape\Large \color{colorESCOM}Escuela Superior de Cómputo}\\[0.35cm]
+	{\color{colorIPN}\rule{\linewidth}{0.5pt}}
+
+	\vspace{1.6cm}
+	{\large \color{colorESCOM}\MakeUppercase{Administración de Servicios en Red}\par}
+
+	\vspace{2cm}
+	\noindent
+	\begin{minipage}[t]{0.025\linewidth}
+		\color{colorESCOM}\rule{3.2pt}{3.6cm}
+	\end{minipage}%
+	\hspace{0.5cm}%
+	\begin{minipage}[t]{0.87\linewidth}
+		\raggedright\huge\bfseries\color{colorIPN} Práctica: DHCP, DNS y enrutamiento OSPF
+	\end{minipage}
+
+	\vspace{2.8cm}
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabular}{r @{\hspace{0.6cm}} l}
+		{\bfseries\color{colorESCOM}Profesor:} & {\itshape\color{colorIPN} Marco Antonio Tenorio Marrón} \\
+		{\bfseries\color{colorESCOM}Alumnos:}  & {\itshape\color{colorIPN} Frausto Robles Angel} \\
+		 & {\itshape\color{colorIPN} Méndez Hernández Cristian} \\
+		 & {\itshape\color{colorIPN} Rodríguez Verdín Sandoval Vanesa} \\
+		{\bfseries\color{colorESCOM}Grupo:}    & {\itshape\color{colorIPN} 7CM3} \\
+	\end{tabular}
+
+	\vfill
+	{\color{colorIPN}\rule{0.25\linewidth}{0.5pt}}\\[0.25cm]
+	{\small\color{colorIPN}\today\par}
+	\vspace{1cm}
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	columns=fixed,
+	showstringspaces=false,
+	keepspaces,
+	breaklines=true
+}
+
+\section{\color{colorIPN}{Objetivo}}
+
+Implementar una topología de red en GNS3 configurando los servicios DHCP y DNS, así como el protocolo de enrutamiento OSPF, para comprender su funcionamiento e importancia en la administración de redes.
+
+\section{\color{colorIPN}{Topología}}
+
+Tres routers conectados en línea (R1, R2 y R3). Cada uno atiende una red local mediante un switch con dos equipos VPCS.
+
+\begin{figure}[H]
+	\centering
+	\captura{00_topologia.png}{0.9\linewidth}
+	\caption{Topología completa en GNS3}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lll@{}}
+		\toprule
+		Router & Interfaz & Dirección IP \\
+		\midrule
+		R1 & f0/0 & 192.168.10.1/24 \\
+		R1 & f1/0 & 10.0.12.1/30 \\
+		R2 & f0/0 & 192.168.20.1/24 \\
+		R2 & f1/0 & 10.0.12.2/30 \\
+		R2 & f1/1 & 10.0.23.1/30 \\
+		R3 & f0/0 & 192.168.30.1/24 \\
+		R3 & f1/0 & 10.0.23.2/30 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Direccionamiento de los routers}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+Cada router entrega direcciones a su red local con un pool DHCP, excluyendo las primeras veinte direcciones. R1 funciona además como servidor DNS y registra el nombre \texttt{www.empresa.test}. Los tres routers intercambian sus redes mediante OSPF en el área 0.
+
+\begin{lstlisting}[caption={Configuración de R1}]
+enable
+configure terminal
+hostname R1
+interface f0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+interface f1/0
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp pool LAN1
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.10.1
+ domain-name empresa.test
+exit
+ip dns server
+ip host www.empresa.test 192.168.30.1
+router ospf 1
+ network 192.168.10.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de R2}]
+enable
+configure terminal
+hostname R2
+interface f0/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+interface f1/0
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+interface f1/1
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp pool LAN2
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.10.1
+ domain-name empresa.test
+exit
+router ospf 1
+ network 192.168.20.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de R3}]
+enable
+configure terminal
+hostname R3
+interface f0/0
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+interface f1/0
+ ip address 10.0.23.2 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.30.1 192.168.30.20
+ip dhcp pool LAN3
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.10.1
+ domain-name empresa.test
+exit
+router ospf 1
+ network 192.168.30.0 0.0.0.255 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+end
+write memory
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Configuración de PC1 a PC6}]
+ip dhcp
+ip dns 192.168.10.1
+save
+show ip
+\end{lstlisting}
+
+\section{\color{colorIPN}{Evidencias}}
+
+\subsection{\color{colorESCOM}{Interfaces de los routers}}
+
+\begin{figure}[H]
+	\centering
+	\captura{01_R1_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{02_R2_interfaces.png}{0.7\linewidth}\\[0.3cm]
+	\captura{03_R3_interfaces.png}{0.7\linewidth}
+	\caption{\texttt{show ip interface brief} en R1, R2 y R3}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Pools DHCP y direcciones asignadas}}
+
+\begin{figure}[H]
+	\centering
+	\captura{04_R1_pool.png}{0.7\linewidth}\\[0.3cm]
+	\captura{05_R2_pool.png}{0.7\linewidth}\\[0.3cm]
+	\captura{06_R3_pool.png}{0.7\linewidth}
+	\caption{\texttt{show ip dhcp pool} en R1, R2 y R3}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{07_R1_binding.png}{0.7\linewidth}\\[0.3cm]
+	\captura{08_R2_binding.png}{0.7\linewidth}\\[0.3cm]
+	\captura{09_R3_binding.png}{0.7\linewidth}
+	\caption{\texttt{show ip dhcp binding} en R1, R2 y R3}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Enrutamiento OSPF}}
+
+\begin{figure}[H]
+	\centering
+	\captura{10_R2_vecinos_ospf.png}{0.7\linewidth}\\[0.3cm]
+	\captura{11_R1_ruteo.png}{0.7\linewidth}
+	\caption{Vecinos OSPF en R2 y tabla de ruteo de R1}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Direcciones obtenidas por las PCs}}
+
+\begin{figure}[H]
+	\centering
+	\captura{12_PC1.png}{0.31\linewidth}\hfill
+	\captura{13_PC2.png}{0.31\linewidth}\hfill
+	\captura{14_PC3.png}{0.31\linewidth}\\[0.3cm]
+	\captura{15_PC4.png}{0.31\linewidth}\hfill
+	\captura{16_PC5.png}{0.31\linewidth}\hfill
+	\captura{17_PC6.png}{0.31\linewidth}
+	\caption{\texttt{show ip} en PC1 a PC6}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Resolución DNS}}
+
+\begin{figure}[H]
+	\centering
+	\captura{18_R1_hosts.png}{0.7\linewidth}\\[0.3cm]
+	\captura{19_ping_dns.png}{0.7\linewidth}
+	\caption{\texttt{show hosts} en R1 y \texttt{ping www.empresa.test} desde una PC}
+\end{figure}
+
+\subsection{\color{colorESCOM}{Conectividad entre las tres redes}}
+
+\begin{figure}[H]
+	\centering
+	\captura{20_ping_PC1.png}{0.7\linewidth}\\[0.3cm]
+	\captura{21_ping_PC5.png}{0.7\linewidth}
+	\caption{Pings desde PC1 y desde PC5 hacia las otras redes}
+\end{figure}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+DHCP evita configurar a mano cada equipo: el router entrega la dirección, la puerta de enlace y el servidor DNS, y reserva las direcciones excluidas para infraestructura. DNS permite usar un nombre en lugar de una dirección IP, de modo que si la dirección cambia basta con actualizar el registro. OSPF hace que los routers aprendan entre sí las redes remotas sin declarar rutas estáticas. Los tres servicios dependen uno de otro: sin enrutamiento, las redes de R2 y R3 no podrían consultar el DNS que está en R1.
+
+\end{document}
