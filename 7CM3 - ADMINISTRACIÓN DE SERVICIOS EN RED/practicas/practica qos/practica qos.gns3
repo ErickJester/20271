@@ -105,8 +105,8 @@
                             "rotation": 0,
                             "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
                             "text": "f0/0",
-                            "x": 33,
-                            "y": -18
+                            "x": 39,
+                            "y": -34
                         },
                         "node_id": "35789367-a0bb-45fb-85b7-6cfb8f9a8611",
                         "port_number": 0
@@ -121,6 +121,74 @@
                             "y": 62
                         },
                         "node_id": "6f2075ec-8ef0-4bd4-a598-ed82924c049d",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "4301cb3b-79f8-4b56-8de9-2b149bf52041",
+                "link_style": {},
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "f0/0",
+                            "x": -10,
+                            "y": -10
+                        },
+                        "node_id": "561b4a2f-7868-4934-8111-602a396bfbec",
+                        "port_number": 0
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "Ethernet0",
+                            "x": -10,
+                            "y": -10
+                        },
+                        "node_id": "60b9e96c-03da-452c-a0f3-c7fd5da9920b",
+                        "port_number": 0
+                    }
+                ],
+                "suspend": false
+            },
+            {
+                "filters": {},
+                "link_id": "34f28c58-7d5c-4a25-a093-fc10817bc806",
+                "link_style": {
+                    "color": "#000000",
+                    "type": 1,
+                    "width": 2
+                },
+                "nodes": [
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "f0/1",
+                            "x": 72,
+                            "y": 24
+                        },
+                        "node_id": "6f2075ec-8ef0-4bd4-a598-ed82924c049d",
+                        "port_number": 1
+                    },
+                    {
+                        "adapter_number": 0,
+                        "label": {
+                            "rotation": 0,
+                            "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                            "text": "e0",
+                            "x": -7,
+                            "y": 27
+                        },
+                        "node_id": "7ee73f58-5599-4163-ad8e-80cbcd34de53",
                         "port_number": 0
                     }
                 ],
@@ -278,8 +346,8 @@
                     "rotation": 0,
                     "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
                     "text": "R-ISP",
-                    "x": 20,
-                    "y": -25
+                    "x": -45,
+                    "y": -5
                 },
                 "locked": false,
                 "name": "R-ISP",
@@ -331,8 +399,8 @@
                 "symbol": ":/symbols/router.svg",
                 "template_id": null,
                 "width": 66,
-                "x": 7,
-                "y": 201,
+                "x": 13,
+                "y": 205,
                 "z": 1
             },
             {
@@ -401,6 +469,84 @@
                 "template_id": null,
                 "width": 66,
                 "x": 0,
+                "y": 400,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": null,
+                "console_auto_start": false,
+                "console_type": "none",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 59,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "Maquinandome-1",
+                    "x": -15,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "Maquinandome-1",
+                "node_id": "7ee73f58-5599-4163-ad8e-80cbcd34de53",
+                "node_type": "virtualbox",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapter_type": "Intel PRO/1000 MT Desktop (82540EM)",
+                    "adapters": 1,
+                    "headless": false,
+                    "linked_clone": false,
+                    "on_close": "power_off",
+                    "ram": 2048,
+                    "usage": "",
+                    "use_any_adapter": true,
+                    "vmname": "Maquinandome-1"
+                },
+                "symbol": ":/symbols/vbox_guest.svg",
+                "template_id": null,
+                "width": 65,
+                "x": 268,
+                "y": 11,
+                "z": 1
+            },
+            {
+                "compute_id": "local",
+                "console": null,
+                "console_auto_start": false,
+                "console_type": "none",
+                "custom_adapters": [],
+                "first_port_name": null,
+                "height": 59,
+                "label": {
+                    "rotation": 0,
+                    "style": "font-family: TypeWriter;font-size: 10.0;font-weight: bold;fill: #000000;fill-opacity: 1.0;",
+                    "text": "SRV-MAT-1",
+                    "x": -15,
+                    "y": -25
+                },
+                "locked": false,
+                "name": "SRV-MAT-1",
+                "node_id": "60b9e96c-03da-452c-a0f3-c7fd5da9920b",
+                "node_type": "virtualbox",
+                "port_name_format": "Ethernet{0}",
+                "port_segment_size": 0,
+                "properties": {
+                    "adapter_type": "Intel PRO/1000 MT Desktop (82540EM)",
+                    "adapters": 1,
+                    "headless": false,
+                    "linked_clone": false,
+                    "on_close": "power_off",
+                    "ram": 2048,
+                    "usage": "",
+                    "use_any_adapter": true,
+                    "vmname": "SRV-MAT-1"
+                },
+                "symbol": ":/symbols/vbox_guest.svg",
+                "template_id": null,
+                "width": 65,
+                "x": 300,
                 "y": 400,
                 "z": 1
             }
