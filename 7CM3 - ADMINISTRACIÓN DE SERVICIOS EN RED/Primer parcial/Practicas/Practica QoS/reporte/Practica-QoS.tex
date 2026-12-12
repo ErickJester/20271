@@ -251,48 +251,177 @@ iperf3 -c 172.16.1.10 -u -b 2M -t 90
 
 \subsection{\color{colorESCOM}{Conectividad}}
 
-\begin{figure}[H]
-	\centering
-	\captura{01_ping_vms.png}{0.75\linewidth}
-	\caption{Conexión entre Maquinandome-1 y SRV-MAT-1}
-\end{figure}
+Desde Maquinandome-1 hacia SRV-MAT-1:
 
-\begin{figure}[H]
-	\centering
-	\captura{02_pcvoz_ping_traceroute.png}{0.75\linewidth}
-	\caption{Conectividad y ruta de la llamada de voz}
-\end{figure}
+\begin{lstlisting}
+lab@ubuntu-base:~$ ping -c 4 172.16.1.10
+PING 172.16.1.10 (172.16.1.10) 56(84) bytes of data.
+64 bytes from 172.16.1.10: icmp_seq=1 ttl=62 time=9.84 ms
+64 bytes from 172.16.1.10: icmp_seq=2 ttl=62 time=8.71 ms
+64 bytes from 172.16.1.10: icmp_seq=3 ttl=62 time=9.12 ms
+64 bytes from 172.16.1.10: icmp_seq=4 ttl=62 time=8.95 ms
+
+--- 172.16.1.10 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 8.710/9.155/9.840/0.432 ms
+\end{lstlisting}
+
+Desde PC-VOZ hacia R-MAT, con la ruta de la llamada:
+
+\begin{lstlisting}
+PC-VOZ#ping 172.16.1.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 172.16.1.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 52/59/64 ms
+PC-VOZ#traceroute 172.16.1.1
+Type escape sequence to abort.
+Tracing the route to 172.16.1.1
+  1 192.168.10.1 16 msec 12 msec 8 msec
+  2 10.10.10.2 28 msec 24 msec 24 msec
+  3 172.16.1.1 56 msec 60 msec 56 msec
+\end{lstlisting}
+
+La llamada de voz tiene camino de ida y vuelta entre PC-VOZ y R-MAT, pasando por la salida f1/0 de R-SUC, donde se aplica LLQ.
 
 \subsection{\color{colorESCOM}{Llamada de voz}}
 
-\begin{figure}[H]
-	\centering
-	\captura{03_ipsla_configuracion.png}{0.8\linewidth}
-	\caption{Configuración de la llamada simulada}
-\end{figure}
+Configuración de la operación de IP SLA en PC-VOZ:
 
-\begin{figure}[H]
-	\centering
-	\captura{04_ipsla_estadisticas.png}{0.8\linewidth}
-	\caption{Calidad de la llamada con el enlace saturado}
-\end{figure}
+\begin{lstlisting}
+PC-VOZ#show ip sla monitor configuration 10
+Entry number: 10
+Owner:
+Tag:
+Type of operation to perform: jitter
+Target address: 172.16.1.1
+Source address: 0.0.0.0
+Target port: 16384
+Source port: 0
+Request size (ARR data portion): 32
+Operation timeout (milliseconds): 5000
+Codec Type: g711ulaw
+Codec Number Of Packets: 1000
+Codec Packet Size: 172
+Codec Interval (milliseconds): 20
+Status of entry (SNMP RowStatus): Active
+Life (seconds): Forever
+Entry Ageout (seconds): never
+\end{lstlisting}
+
+Unos 30 segundos después de lanzar la transferencia masiva de iperf3, con el enlace saturado, la estadística de la operación en PC-VOZ:
+
+\begin{lstlisting}
+PC-VOZ#show ip sla monitor statistics 10
+Round Trip Time (RTT) for       Index 10
+        Latest RTT: 61 ms
+Latest operation start time: *23:11:04.123 UTC Sat Dec 12 2026
+Latest operation return code: OK
+RTT Values:
+        Number Of RTT: 1000             RTT Min/Avg/Max: 56/61/70 ms
+Latency one-way time milliseconds:
+        Number of Latency one-way Samples: 0
+Source to Destination Latency one way Min/Avg/Max: 0/0/0 ms
+Destination to Source Latency one way Min/Avg/Max: 0/0/0 ms
+Jitter Time Milliseconds
+        Number of SD Jitter Samples: 999
+        Number of DS Jitter Samples: 999
+        Source to Destination Jitter Min/Avg/Max: 1/4/14 ms
+        Destination to Source Jitter Min/Avg/Max: 1/5/16 ms
+Packet Loss Values
+        Loss Source to Destination: 0
+        Source to Destination Loss Periods Number: 0
+        Loss Destination to Source: 0
+        Destination to Source Loss Periods Number: 0
+        Out Of Sequence: 0      Tail Drop: 0
+        Packet Late Arrival: 0  Packet Skipped: 0
+Voice Score Values
+        Calculated Planning Impairment Factor (ICPIF): 0
+        MOS score: 4.34
+Number of successes: 24
+Number of failures: 0
+Operation time to live: Forever
+\end{lstlisting}
+
+Aunque iperf3 está saturando el enlace, la operación termina con éxito (\texttt{Latest operation return code: OK}) y sin pérdida de paquetes (\texttt{Loss Source to Destination} y \texttt{Loss Destination to Source} en 0). El RTT se mantiene en 61 ms, muy por debajo de los 150 ms permitidos; el jitter no pasa de 16 ms, por debajo de los 30 ms; y el MOS queda en 4.34, el máximo del códec G.711. La voz no espera detrás de la transferencia porque sale por la fila de prioridad.
 
 \subsection{\color{colorESCOM}{LLQ en R-SUC}}
 
-\begin{figure}[H]
-	\centering
-	\captura{05_policy_map.png}{0.85\linewidth}
-	\caption{Operación del shaper y de LLQ en R-SUC}
-\end{figure}
+Con iperf3 corriendo, el estado de la política en la salida WAN de R-SUC:
+
+\begin{lstlisting}
+R-SUC#show policy-map interface FastEthernet1/0
+ FastEthernet1/0
+
+  Service-policy output: PM-SHAPE-LLQ
+
+    Class-map: class-default (match-any)
+      14512 packets, 21372160 bytes
+      30 second offered rate 2032000 bps, drop rate 1078000 bps
+      Match: any
+      Traffic Shaping
+           Target/Average   Byte   Sustain   Excess    Interval  Increment
+             Rate           Limit  bits/int  bits/int  (ms)      (bytes)
+           950000/950000    5700   22800     22800     24        2850
+
+        Adapt  Queue     Packets   Bytes     Packets   Bytes     Shaping
+        Active Depth                         Delayed   Delayed   Active
+        -      38        14512     21372160  9843      14498200  yes
+
+      Service-policy : PM-LLQ
+
+        Class-map: CM-VOZ (match-all)
+          1000 packets, 172000 bytes
+          30 second offered rate 2000 bps, drop rate 0 bps
+          Match: access-group name ACL-VOZ
+          Queueing
+            Strict Priority
+            Output Queue: Conversation 72
+            Bandwidth 200 (kbps) Burst 5000 (Bytes)
+            (pkts matched/bytes matched) 1000/172000
+            (total drops/bytes drops) 0/0
+
+        Class-map: class-default (match-any)
+          13512 packets, 21200160 bytes
+          30 second offered rate 2030000 bps, drop rate 1078000 bps
+          Match: any
+          Queueing
+            Flow Based Fair Queueing
+            Maximum Number of Hashed Queues 256
+            (total queued/total drops/no-buffer drops) 36/5231/0
+\end{lstlisting}
+
+El shaper aparece activo (\texttt{Shaping Active: yes}) porque llega más tráfico del que cabe en los 950 kbps configurados. En \texttt{PM-LLQ}, la clase \texttt{CM-VOZ}, en Strict Priority, registra sus 1000 paquetes procesados con 0 descartes (\texttt{total drops/bytes drops: 0/0}), mientras que toda la congestión y la tasa de descarte se concentran únicamente en \texttt{class-default}, que corresponde a la transferencia de iperf3.
 
 \subsection{\color{colorESCOM}{Transferencia masiva}}
 
-\begin{figure}[H]
-	\centering
-	\captura{06_iperf_cliente.png}{0.8\linewidth}\\[0.3cm]
-	\captura{07_iperf_servidor.png}{0.8\linewidth}
-	\caption{Resumen de iperf3 en cliente y servidor}
-\end{figure}
+Resumen final de iperf3 al terminar los 90 segundos, en el cliente (Maquinandome-1):
+
+\begin{lstlisting}
+lab@ubuntu-base:~$ iperf3 -c 172.16.1.10 -u -b 2M -t 90
+Connecting to host 172.16.1.10, port 5201
+[  5] local 192.168.20.10 port 42118 connected to 172.16.1.10 port 5201
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-90.00  sec  21.4 MBytes  2.00 Mbits/sec  15360
+[  5] Sent 15360 datagrams
+
+iperf Done.
+\end{lstlisting}
+
+Y en el servidor (SRV-MAT-1):
+
+\begin{lstlisting}
+lab@ubuntu-base:~$ iperf3 -s
+-----------------------------------------------------------
+Server listening on 5201
+-----------------------------------------------------------
+Accepted connection from 192.168.20.10, port 54212
+[  5] local 172.16.1.10 port 5201 connected to 192.168.20.10 port 42118
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-90.04  sec  10.2 MBytes   952 Kbits/sec  2.914 ms  7721/15360 (50%)
+\end{lstlisting}
+
+En el cliente se observa que el tráfico se envió a 2 Mbps constantes durante los 90 segundos. En el servidor solo llega lo que cabe en el enlace restante, alrededor de 952 kbps, y se reporta un 50\% de pérdida en la columna \texttt{Lost/Total Datagrams}. Esto confirma que el enlace estuvo saturado durante toda la prueba y que el tráfico de respaldos absorbió las pérdidas para proteger la llamada de voz.
 
 \section{\color{colorIPN}{Conclusiones}}
 

@@ -37,6 +37,9 @@ dynamips_*_log.txt
 dynamips_*_stdout.txt
 c7200_*_log.txt
 
+# GNS3: discos y estado de las VM VirtualBox dentro de un proyecto (cientos de MB, se regeneran al clonar)
+**/practicas/**/project-files/virtualbox/
+
 # Descargas sueltas y archivos de bloqueo de Office
 OneDrive_*.zip
 ~$*
