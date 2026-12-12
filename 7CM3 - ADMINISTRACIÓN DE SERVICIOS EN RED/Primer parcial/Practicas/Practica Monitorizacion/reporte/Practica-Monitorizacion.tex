@@ -1,0 +1,412 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{float}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\newcommand{\captura}[2]{%
+	\IfFileExists{imagenes/#1}{\includegraphics[width=#2]{#1}}{%
+		\fbox{\parbox[c][2.2cm][c]{#2}{\centering\small\color{colorIPN}Captura pendiente:\\\texttt{\detokenize{#1}}}}}%
+}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+
+	{\color{colorIPN}\rule{\linewidth}{1.4pt}}\\[0.35cm]
+	{\scshape\LARGE Instituto Politécnico Nacional}\\[0.2cm]
+	{\scshape\Large \color{colorESCOM}Escuela Superior de Cómputo}\\[0.35cm]
+	{\color{colorIPN}\rule{\linewidth}{0.5pt}}
+
+	\vspace{1.6cm}
+	{\large \color{colorESCOM}\MakeUppercase{Administración de Servicios en Red}\par}
+
+	\vspace{2cm}
+	\noindent
+	\begin{minipage}[t]{0.025\linewidth}
+		\color{colorESCOM}\rule{3.2pt}{3.6cm}
+	\end{minipage}%
+	\hspace{0.5cm}%
+	\begin{minipage}[t]{0.87\linewidth}
+		\raggedright\huge\bfseries\color{colorIPN} Práctica: Administración de red con SNMP, Syslog y Zabbix. Caso de estudio: Empresa X
+	\end{minipage}
+
+	\vspace{2.8cm}
+	\renewcommand{\arraystretch}{1.7}
+	\begin{tabular}{r @{\hspace{0.6cm}} l}
+		{\bfseries\color{colorESCOM}Profesor:} & {\itshape\color{colorIPN} Marco Antonio Tenorio Marrón} \\
+		{\bfseries\color{colorESCOM}Alumnos:}  & {\itshape\color{colorIPN} Frausto Robles Angel} \\
+		 & {\itshape\color{colorIPN} Méndez Hernández Cristian} \\
+		 & {\itshape\color{colorIPN} Rodríguez Verdín Sandoval Vanesa} \\
+		{\bfseries\color{colorESCOM}Grupo:}    & {\itshape\color{colorIPN} 7CM3} \\
+	\end{tabular}
+
+	\vfill
+	{\color{colorIPN}\rule{0.25\linewidth}{0.5pt}}\\[0.25cm]
+	{\small\color{colorIPN}\today\par}
+	\vspace{1cm}
+\end{titlepage}
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	columns=fullflexible,
+	showstringspaces=false,
+	keepspaces,
+	breaklines=true
+}
+
+\section{\color{colorIPN}{Objetivo}}
+
+Monitorear la red de la Empresa X con tres herramientas complementarias: SNMPv2c para consultar el estado de los routers, Syslog para centralizar sus eventos en una máquina Ubuntu y Zabbix como sistema administrador de red. Después se provoca una falla controlada en el enlace WAN para comprobar qué detecta cada herramienta y cómo se recupera el servicio.
+
+\section{\color{colorIPN}{Topología}}
+
+Dos sucursales conectadas por un enlace WAN \texttt{10.0.0.0/30} entre R1 y R2. La máquina Ubuntu-NMS está en la LAN de la oficina y concentra SNMP, Syslog y Zabbix.
+
+\begin{figure}[H]
+	\centering
+	\captura{00_topologia.png}{0.8\linewidth}
+	\caption{Topología de la práctica}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}llll@{}}
+		\toprule
+		Dispositivo & Interfaz & Dirección IP & Puerta de enlace \\
+		\midrule
+		Ubuntu-NMS & enp0s8 & 192.168.1.100/24 & 192.168.1.1 \\
+		R1 & Fa0/0 & 192.168.1.1/24 & -- \\
+		R1 & Gi3/0 & 10.0.0.1/30 & -- \\
+		R2 & Gi3/0 & 10.0.0.2/30 & -- \\
+		R2 & Fa0/0 & 192.168.2.1/24 & -- \\
+		PC1 & e0 & 192.168.2.10/24 & 192.168.2.1 \\
+		PC2 & e0 & 192.168.2.11/24 & 192.168.2.1 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Dispositivos y direccionamiento}
+\end{table}
+
+\section{\color{colorIPN}{Parte 0. Preparación y conectividad}}
+
+Configuración de las interfaces de los routers, rutas estáticas entre las dos LAN y direccionamiento de las PCs.
+
+\begin{figure}[H]
+	\centering
+	\captura{01_r1_config.png}{0.78\linewidth}
+	\caption{Interfaces y ruta estática de R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{02_r2_config.png}{0.78\linewidth}
+	\caption{Interfaces y ruta estática de R2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{03_pc1_ip.png}{0.4\linewidth}\hspace{0.5cm}\captura{04_pc2_ip.png}{0.4\linewidth}
+	\caption{Direccionamiento de PC1 y PC2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{05_ubuntu_red.png}{0.85\linewidth}
+	\caption{Interfaz de laboratorio y rutas de Ubuntu-NMS}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{06_ubuntu_ping.png}{0.75\linewidth}
+	\caption{Ping desde Ubuntu-NMS a R1, al enlace WAN y a R2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{07_pc1_ping.png}{0.48\linewidth}\hspace{0.2cm}\captura{08_pc2_ping.png}{0.48\linewidth}
+	\caption{Ping desde PC1 y PC2 hacia R1 y hacia Ubuntu-NMS}
+\end{figure}
+
+\section{\color{colorIPN}{Parte 1. SNMP: consulta y monitoreo básico}}
+
+Se configura SNMPv2c de solo lectura con la comunidad \texttt{EmpresaX\_RO} en ambos routers.
+
+\begin{lstlisting}[caption={Configuración SNMP de R1 (en R2 cambia la ubicación a Sucursal)}]
+configure terminal
+ snmp-server community EmpresaX_RO RO
+ snmp-server location Oficina_CDMX
+ snmp-server contact Equipo_Redes3
+end
+write memory
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{09_r1_snmp.png}{0.78\linewidth}
+	\caption{Comunidad SNMP y configuración de R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{10_r2_snmp.png}{0.78\linewidth}
+	\caption{Comunidad SNMP y configuración de R2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{11_snmp_sistema.png}{0.9\linewidth}
+	\caption{\texttt{snmpget} de sysName en R1 y R2 y \texttt{snmpwalk} del grupo System}
+\end{figure}
+
+En este IOS la interfaz Gi3/0 tiene \texttt{ifIndex = 2} (Fa0/0 es 1), por lo que todas las consultas de la WAN usan el índice 2.
+
+\begin{figure}[H]
+	\centering
+	\captura{12_snmp_interfaces.png}{0.8\linewidth}
+	\caption{Interfaces, ifAdminStatus e ifOperStatus de R1 (Gi3/0 en up)}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{13_snmp_contadores.png}{0.95\linewidth}
+	\caption{Contadores de Gi3/0 antes y después de generar tráfico}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{14_pc1_ping20.png}{0.55\linewidth}
+	\caption{Tráfico generado desde PC1 (20 paquetes hacia Ubuntu-NMS)}
+\end{figure}
+
+Los contadores \texttt{ifInOctets} e \texttt{ifOutOctets} de Gi3/0 aumentaron de 7035 a 9636 y de 7027 a 9626 octetos, en línea con los 20 paquetes enviados.
+
+\begin{figure}[H]
+	\centering
+	\captura{15_snmp_paquetes.png}{0.95\linewidth}
+	\caption{Paquetes GetRequest y GetResponse sobre UDP 161 (\texttt{tcpdump} en Ubuntu-NMS)}
+\end{figure}
+
+\section{\color{colorIPN}{Parte 2. Bitácoras y Syslog centralizado}}
+
+Ubuntu-NMS recibe por UDP 514 los mensajes de ambos routers con rsyslog y los guarda en \texttt{/var/log/empresa-x-cisco.log}.
+
+\begin{lstlisting}[caption={Configuración de Syslog en R1 y R2}]
+configure terminal
+ logging host 192.168.1.100
+ logging trap informational
+ logging source-interface FastEthernet0/0
+end
+write memory
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{16_rsyslog.png}{0.95\linewidth}
+	\caption{rsyslog activo y escuchando en UDP 514}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{17_r1_logging.png}{0.9\linewidth}
+	\caption{\texttt{show logging} en R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{18_r2_logging.png}{0.9\linewidth}
+	\caption{\texttt{show logging} en R2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{19_r1_banner.png}{0.7\linewidth}
+	\caption{Evento de configuración generado en R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{20_log_banner.png}{0.95\linewidth}
+	\caption{Mensaje \texttt{\%SYS-5-CONFIG\_I} recibido en Ubuntu-NMS}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{21_log_dos_routers.png}{0.95\linewidth}
+	\caption{El archivo contiene eventos de R1 (192.168.1.1) y de R2 (192.168.2.1)}
+\end{figure}
+
+\subsection*{Prueba de umbral de severidad}
+
+Con \texttt{logging trap warnings} los mensajes de severidad 5 ya no se envían; al volver a \texttt{informational} se reciben de nuevo.
+
+\begin{figure}[H]
+	\centering
+	\captura{22_r1_umbral_warnings.png}{0.7\linewidth}
+	\caption{R1 con \texttt{logging trap warnings} y un cambio de configuración}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{23_r1_umbral_informational.png}{0.7\linewidth}
+	\caption{R1 restaurado a \texttt{logging trap informational} y un cambio de configuración}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{24_log_umbral.png}{0.95\linewidth}
+	\caption{Solo llegan los eventos generados con el umbral \texttt{informational}}
+\end{figure}
+
+\section{\color{colorIPN}{Parte 3. Sistema administrador de red: Zabbix}}
+
+Se agregan R1 y R2 como hosts SNMPv2 con la plantilla \texttt{Cisco IOS by SNMP} y se crea un ítem y un trigger propios para la WAN. La versión instalada es Zabbix 6.0 LTS, por lo que algunos menús tienen otro nombre que en el instructivo (por ejemplo, Configuration en lugar de Data collection).
+
+\begin{lstlisting}[caption={Ítem y trigger específicos para Gi3/0 de R1}]
+Item:    WAN Gi3/0 hacia R2: Operational status
+Tipo:    SNMP agent
+Clave:   wan.gi3.operstatus
+OID:     1.3.6.1.2.1.2.2.1.8.2
+Trigger: last(/R1-Oficina-CDMX/wan.gi3.operstatus)=2
+Severidad: High
+\end{lstlisting}
+
+\begin{figure}[H]
+	\centering
+	\captura{25_zabbix_hosts.png}{\linewidth}
+	\caption{R1 y R2 con disponibilidad SNMP en verde}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{26_zabbix_cpu_memoria.png}{\linewidth}
+	\caption{Latest data de R1: CPU y memoria}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{27_zabbix_gi3.png}{\linewidth}
+	\caption{Latest data de R1: Gi3/0 con estado up(1), tráfico y velocidad, y el ítem \texttt{wan.gi3.operstatus} con valor 1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{28_zabbix_trigger.png}{\linewidth}
+	\caption{Trigger de severidad High habilitado y en estado OK}
+\end{figure}
+
+\section{\color{colorIPN}{Parte 4. Simulación de falla WAN, diagnóstico y recuperación}}
+
+\subsection*{Estado previo a la falla}
+
+\begin{figure}[H]
+	\centering
+	\captura{30_antes_falla.png}{0.95\linewidth}
+	\caption{Ping a R2 funcionando y Gi3/0 en up(1) por SNMP}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{31_r1_antes.png}{0.8\linewidth}
+	\caption{Gi3/0 de R1 en up/up y ruta estática hacia 192.168.2.0/24}
+\end{figure}
+
+\subsection*{Falla del enlace WAN}
+
+\begin{figure}[H]
+	\centering
+	\captura{32_r1_shutdown.png}{0.95\linewidth}
+	\caption{\texttt{shutdown} en Gi3/0 de R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{33_ping_caido.png}{0.85\linewidth}
+	\caption{Ping a R2 con \texttt{Destination Host Unreachable}}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{34_log_caida.png}{\linewidth}
+	\caption{Syslog: \texttt{administratively down} y \texttt{line protocol down}}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{35_snmp_caido.png}{0.85\linewidth}
+	\caption{SNMP: ifAdminStatus e ifOperStatus en 2 (down)}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{29_zabbix_problema.png}{\linewidth}
+	\caption{Zabbix: alerta High \texttt{WAN Gi3/0 hacia R2 está DOWN} y alerta automática \texttt{Link down}}
+\end{figure}
+
+\subsection*{Recuperación}
+
+\begin{figure}[H]
+	\centering
+	\captura{36_r1_noshutdown.png}{0.95\linewidth}
+	\caption{\texttt{no shutdown} en Gi3/0 de R1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{37_r1_restaurado.png}{0.8\linewidth}
+	\caption{Gi3/0 de R1 nuevamente en up/up con su ruta estática}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{38_ping_restaurado.png}{0.85\linewidth}
+	\caption{Ping a R2 restaurado}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{39_log_snmp_restaurado.png}{\linewidth}
+	\caption{Syslog con Gi3/0 up y SNMP de nuevo en 1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\captura{40_zabbix_resuelto.png}{\linewidth}
+	\caption{Zabbix: la alerta pasa a RESOLVED}
+\end{figure}
+
+\subsection*{Aporte de cada herramienta}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{@{}lp{11cm}@{}}
+		\toprule
+		Herramienta & Aporte \\
+		\midrule
+		Ping & Confirma que la sucursal dejó de ser alcanzable. \\
+		SNMP & Entrega el estado medible de Gi3/0: 1 = up, 2 = down. \\
+		Syslog & Explica qué interfaz cambió y registra el evento. \\
+		Zabbix & Centraliza los datos, evalúa el trigger, genera la alerta y registra la recuperación. \\
+		\bottomrule
+	\end{tabular}
+	\caption{Qué demuestra cada herramienta}
+\end{table}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+SNMP permite medir el estado de una interfaz con valores concretos, Syslog documenta qué ocurrió y cuándo, y Zabbix integra ambos en una alerta con severidad y seguimiento hasta su resolución. Ninguna herramienta por sí sola da el cuadro completo: el ping solo avisa que algo falló, SNMP dice qué interfaz y en qué estado, Syslog explica el evento y Zabbix lo convierte en una alerta atendible. En la práctica, conocer el \texttt{ifIndex} real de cada interfaz fue indispensable, porque un índice incorrecto devuelve \emph{No Such Instance} y el trigger nunca se activaría.
+
+\end{document}
