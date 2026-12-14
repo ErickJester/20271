@@ -1,0 +1,75 @@
+<div class="mb-3"></div>
+<div class="container">
+  <div class="card border-success">
+    <div class="card-header text-primary">
+      <h1 class="card-title">
+        {{titulo}}
+      </h1>
+    </div>
+    <div class="card-body text-primary">
+      <form >
+        <div class="mb-3">
+          <label for="txtNumero" class="form-label">Fahrenheit a Celsius</label>
+          <input
+          type="number"
+          name="numeroUno"
+          id="txtNumero"
+          step="1"
+          min="1"
+          max="100"
+          required
+          class="form-control"
+          [(ngModel)]="numeroUno"
+          />
+        </div>
+        <button class="form-control" (click)="convertirACelsius()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultado | number:'1.0-2'}} °C</p>
+      </form>
+      <hr>
+      <form>
+        <div class="mb-3">
+          <label for="txtNumeroDos" class="form-label">Celsius a Fahrenheit</label>
+          <input type="number" name="numeroDos" id="txtNumeroDos" class="form-control" [(ngModel)]="numeroDos" />
+        </div>
+        <button class="form-control" (click)="convertirCelsiusAFahrenheit()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultadoDos | number:'1.0-2'}} °F</p>
+      </form>
+      <hr>
+      <form>
+        <div class="mb-3">
+          <label for="txtNumeroTres" class="form-label">Kelvin a Celsius</label>
+          <input type="number" name="numeroTres" id="txtNumeroTres" class="form-control" [(ngModel)]="numeroTres" />
+        </div>
+        <button class="form-control" (click)="convertirKelvinACelsius()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultadoTres | number:'1.0-2'}} °C</p>
+      </form>
+      <hr>
+      <form>
+        <div class="mb-3">
+          <label for="txtNumeroCuatro" class="form-label">Kelvin a Fahrenheit</label>
+          <input type="number" name="numeroCuatro" id="txtNumeroCuatro" class="form-control" [(ngModel)]="numeroCuatro" />
+        </div>
+        <button class="form-control" (click)="convertirKelvinAFahrenheit()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultadoCuatro | number:'1.0-2'}} °F</p>
+      </form>
+      <hr>
+      <form>
+        <div class="mb-3">
+          <label for="txtNumeroCinco" class="form-label">Celsius a Kelvin</label>
+          <input type="number" name="numeroCinco" id="txtNumeroCinco" class="form-control" [(ngModel)]="numeroCinco" />
+        </div>
+        <button class="form-control" (click)="convertirCelsiusAKelvin()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultadoCinco | number:'1.0-2'}} K</p>
+      </form>
+      <hr>
+      <form>
+        <div class="mb-3">
+          <label for="txtNumeroSeis" class="form-label">Fahrenheit a Kelvin</label>
+          <input type="number" name="numeroSeis" id="txtNumeroSeis" class="form-control" [(ngModel)]="numeroSeis" />
+        </div>
+        <button class="form-control" (click)="convertirFahrenheitAKelvin()">Calcular</button>
+        <p class="text-success mt-2">Resultado: {{resultadoSeis | number:'1.0-2'}} K</p>
+      </form>
+    </div>
+  </div>
+</div>
