@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- required="false": la app funciona sin estos sensores y avisa al usuario (la guía decía "true"). -->
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sensores">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".TextoSensoresActivity" android:exported="false" android:label="Ejemplo 1: sensores" />
+        <activity android:name=".ListaSensoresActivity" android:exported="false" android:label="Ejercicio 1: ListView" />
+        <activity android:name=".AcelerometroActivity" android:exported="false" android:label="Acelerómetro" />
+        <activity android:name=".MagneticoActivity" android:exported="false" android:label="Campo magnético" />
+        <activity android:name=".kt.ListaSensoresKtActivity" android:exported="false" android:label="Sensores (Kotlin)" />
+        <activity android:name=".kt.AcelerometroKtActivity" android:exported="false" android:label="Acelerómetro (Kotlin)" />
+        <activity android:name=".kt.MagneticoKtActivity" android:exported="false" android:label="Campo magnético (Kotlin)" />
+    </application>
+
+</manifest>

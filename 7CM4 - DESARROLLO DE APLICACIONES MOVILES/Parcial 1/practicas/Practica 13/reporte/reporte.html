@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Práctica 13 - Cubo 3D con imágenes</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .caratula {
+    height: 225mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    page-break-after: always;
+  }
+  .caratula .escudo { font-size: 15px; letter-spacing: .04em; color: #444; margin-bottom: 4px; }
+  .caratula h1 { font-size: 22px; margin: 2px 0 0; font-weight: 700; }
+  .caratula h2 { font-size: 15px; font-weight: 500; color: #333; margin: 4px 0 40px; }
+  .caratula .tema-box {
+    border: 1.5px solid #333; border-radius: 8px; padding: 22px 30px; max-width: 480px; margin-bottom: 40px;
+  }
+  .caratula .tema-box .etiqueta { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin-bottom: 6px; }
+  .caratula .tema-box .tema { font-size: 16px; font-weight: 600; }
+  .caratula table { border-collapse: collapse; font-size: 13px; }
+  .caratula td { padding: 4px 12px; text-align: left; }
+  .caratula td.k { color: #555; text-align: right; font-weight: 600; }
+
+  section { margin-bottom: 22px; }
+  h2.sec {
+    font-size: 15px; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 2px solid #333; padding-bottom: 4px; margin: 0 0 12px;
+  }
+  h3 { font-size: 13.5px; margin: 16px 0 6px; }
+  h4 { font-size: 12.5px; margin: 10px 0 4px; }
+  h2.sec, h3, h4 { break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  code.inline { background: #eee; padding: 1px 4px; border-radius: 3px; }
+
+  .figura-sola { text-align: center; margin: 10px 0; }
+  .figura-sola figure { margin: 0; }
+  .figura-sola img { width: 44%; border: 1px solid #999; border-radius: 6px; }
+  .figura-sola figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .par, .rejilla { display: flex; gap: 14px; justify-content: center; margin: 10px 0; page-break-inside: avoid; }
+  .par figure { margin: 0; text-align: center; width: 36%; }
+  .rejilla figure { margin: 0; text-align: center; width: 23%; }
+  .par img, .rejilla img { width: 100%; border: 1px solid #999; border-radius: 6px; }
+  .par figcaption, .rejilla figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .caso { page-break-inside: avoid; margin-bottom: 16px; border-top: 1px solid #ddd; padding-top: 10px; }
+  .caso h4 { margin-top: 0; }
+
+  .biblio li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="caratula">
+  <div class="escudo">INSTITUTO POLITÉCNICO NACIONAL</div>
+  <h1>Escuela Superior de Cómputo (ESCOM / UPIIZ)</h1>
+  <h2>Ingeniería en Sistemas Computacionales</h2>
+
+  <div class="tema-box">
+    <div class="etiqueta">Tema</div>
+    <div class="tema">Cubo 3D con imágenes en OpenGL ES</div>
+  </div>
+
+  <table>
+    <tr><td class="k">Asignatura:</td><td>Desarrollo de Aplicaciones Móviles Nativas</td></tr>
+    <tr><td class="k">Práctica:</td><td>Práctica 13</td></tr>
+    <tr><td class="k">Alumno:</td><td>Angel Frausto Robles</td></tr>
+    <tr><td class="k">Grupo:</td><td>7CM4</td></tr>
+    <tr><td class="k">Fecha:</td><td>9 de octubre de 2026</td></tr>
+  </table>
+</div>
+
+<section>
+  <h2 class="sec">Introducción</h2>
+  <p>
+    OpenGL (Open Graphics Library) es una especificación estándar multiplataforma para generar gráficos 2D y 3D a partir
+    de primitivas geométricas simples, como triángulos y cuadrados. OpenGL ES (Embedded Systems) es la variante diseñada
+    para dispositivos móviles y sistemas integrados, que Android incluye sin necesidad de agregar librerías. Renderizar es
+    el proceso de generar una imagen a partir de un modelo 3D.
+  </p>
+  <p>Para usar OpenGL ES en Android se emplean dos elementos:</p>
+  <ul>
+    <li><code class="inline">GLSurfaceView</code>: una vista donde se muestran y manipulan los objetos con la API de OpenGL.</li>
+    <li><code class="inline">GLSurfaceView.Renderer</code>: la interfaz que construye los gráficos, con tres métodos. <code class="inline">onSurfaceCreated</code> configura el entorno, <code class="inline">onSurfaceChanged</code> se invoca cuando cambia la geometría de la vista (por ejemplo, al girar la pantalla) y <code class="inline">onDrawFrame</code> se invoca en cada redibujado.</li>
+  </ul>
+  <p>Objetivos:</p>
+  <ul>
+    <li>Mostrar un cubo 3D con una imagen en cada una de sus seis caras.</li>
+    <li>Unir las aristas que separan las imágenes (Ejercicio 1).</li>
+    <li>Detener el giro automático y girar el cubo manualmente (Ejercicio 2).</li>
+    <li>Seleccionar una cara del cubo para mostrar un <code class="inline">ListView</code> con los nombres de las seis imágenes (Ejercicio 3).</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec">Desarrollo</h2>
+
+  <h3>Estructura de la aplicación</h3>
+  <p>
+    Un proyecto Java con clases que extienden <code class="inline">android.app.Activity</code>. Las seis imágenes
+    (escom, ipn, f18, f15, mexico y marte) están en la carpeta <code class="inline">res/drawable</code>.
+  </p>
+  <ul>
+    <li><code class="inline">MainActivity</code>: crea el <code class="inline">GLSurfaceView</code>, le asigna el renderizador, atiende los toques y muestra mi nombre como encabezado.</li>
+    <li><code class="inline">Renderizador</code>: implementa <code class="inline">GLSurfaceView.Renderer</code>. Configura OpenGL, define la perspectiva y dibuja el cubo en cada cuadro.</li>
+    <li><code class="inline">MiCubo</code>: define los vértices de cada cara, carga las seis texturas y dibuja las caras con <code class="inline">glDrawArrays</code>, moviéndolas con <code class="inline">glRotatef</code> y <code class="inline">glTranslatef</code>.</li>
+    <li><code class="inline">ListaActivity</code>: pantalla del Ejercicio 3, con el <code class="inline">ListView</code> de los nombres.</li>
+  </ul>
+
+  <h3>Ejemplo: cubo con una imagen en cada cara</h3>
+  <p>
+    Cada cara es un cuadrilátero formado con cuatro vértices, y a cada una se le asocia una textura con las coordenadas
+    de la imagen. Para colocarlas, cada cara se gira alrededor del eje correspondiente (0°, 90°, 180° y 270° en
+    <code class="inline">Y</code>, y 90° y 270° en <code class="inline">X</code>) y se aleja del centro una distancia igual.
+    Después, todo el cubo se gira según dos ángulos, uno por eje.
+  </p>
+  <div class="par">
+    <figure><img src="../screenshots/01_cubo_inicial.png" alt="Cubo inicial"><figcaption>Fig. 1. El cubo con una imagen en cada cara (se ven escom, mexico y f18).</figcaption></figure>
+  </div>
+
+  <h3>Ejercicio 1. Unir las aristas</h3>
+  <p>
+    En el código original las caras quedaban separadas por un hueco: cada una se alejaba 1.2 del centro, pero medía solo
+    2 de ancho, así que la mitad (1.0) no coincidía con la distancia. Además, cada cara se ajustaba a la proporción de su
+    imagen y quedaba más pequeña que el cubo. Para unir las aristas, todas las caras se dibujaron como cuadrados de
+    2 x 2 y se alejaron exactamente 1.0 del centro, que es la mitad del lado. Así los bordes de las caras se tocan y las
+    imágenes llenan cada cara. La figura 1 ya muestra el cubo con las aristas unidas.
+  </p>
+
+  <h3>Ejercicio 2. Detener el giro y girarlo manualmente</h3>
+  <p>
+    Se eliminó el incremento automático del ángulo en <code class="inline">onDrawFrame</code>, por lo que el cubo se queda
+    quieto. Ahora, cuando el dedo se arrastra sobre la pantalla, <code class="inline">MainActivity</code> suma el
+    desplazamiento a los dos ángulos del renderizador (horizontal para el eje <code class="inline">Y</code> y vertical para
+    el <code class="inline">X</code>) y pide un nuevo dibujo con <code class="inline">requestRender</code>. El
+    <code class="inline">GLSurfaceView</code> se configuró con <code class="inline">RENDERMODE_WHEN_DIRTY</code>, para que solo
+    se redibuje cuando cambia algo.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/02_giro_manual_1.png" alt="Giro 1"><figcaption>Fig. 2. Giro horizontal: cara del IPN.</figcaption></figure>
+    <figure><img src="../screenshots/03_giro_manual_2.png" alt="Giro 2"><figcaption>Fig. 3. Giro vertical: se ven f18 y marte.</figcaption></figure>
+    <figure><img src="../screenshots/04_giro_manual_3.png" alt="Giro 3"><figcaption>Fig. 4. Otro giro horizontal: IPN y marte.</figcaption></figure>
+    <figure><img src="../screenshots/07_giro_manual_4.png" alt="Giro 4"><figcaption>Fig. 5. Otro giro vertical: se ven f15 y mexico.</figcaption></figure>
+  </div>
+
+  <h3>Ejercicio 3. Seleccionar una cara y mostrar un ListView</h3>
+  <p>
+    Un toque corto (sin arrastrar más de 20 píxeles) selecciona una cara. Para saber cuál, se traza un rayo desde el ojo
+    hasta el punto tocado, se pasa al sistema de coordenadas del cubo deshaciendo sus giros y se calcula por qué cara
+    entra el rayo al cubo. El número de la cara se envía con un <code class="inline">Intent</code> a
+    <code class="inline">ListaActivity</code>, que muestra la imagen seleccionada y un <code class="inline">ListView</code> con
+    los seis nombres. Al tocar un nombre de la lista aparece un <code class="inline">Toast</code>.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/05_lista_cara_seleccionada.png" alt="Lista, cara ipn"><figcaption>Fig. 6. Se tocó la cara del IPN: la lista indica "ipn".</figcaption></figure>
+    <figure><img src="../screenshots/06_lista_toast.png" alt="Lista, toast"><figcaption>Fig. 7. Al tocar un nombre de la lista aparece un Toast.</figcaption></figure>
+    <figure><img src="../screenshots/08_lista_otra_cara.png" alt="Lista, cara f15"><figcaption>Fig. 8. Se tocó la cara del avión: la lista indica "f15".</figcaption></figure>
+  </div>
+
+  <h3>Correcciones hechas al código del material</h3>
+  <ul>
+    <li>La aplicación se cerraba al volver de la lista al cubo. El código original recicla (<code class="inline">recycle</code>) las imágenes después de cargarlas como textura, pero al regresar a la pantalla se vuelve a crear el contexto de OpenGL y se necesitan otra vez. Se corrigió leyendo cada imagen de nuevo en cada carga de textura.</li>
+    <li>En la pantalla vertical, el cubo se salía por los lados. Se alejó la cámara de 6 a 8.5 unidades.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec">Conclusiones</h2>
+  <p>
+    Con esta práctica vi que OpenGL ES dibuja a partir de cosas muy simples: cuatro vértices por cara, una textura y unas
+    cuantas transformaciones (girar y trasladar). El cubo no es un objeto único, sino seis cuadrados colocados con
+    <code class="inline">glRotatef</code> y <code class="inline">glTranslatef</code>, y por eso el hueco entre caras se debía
+    a un detalle numérico: la distancia al centro no era igual a la mitad del lado.
+  </p>
+  <p>
+    Lo que más me costó fue el Ejercicio 3. Aquí no hay un botón en cada cara, así que no se puede saber cuál se tocó con un
+    simple evento. Tuve que convertir el punto tocado en un rayo y calcular por qué cara entra al cubo. También encontré y
+    corregí un error del código del material, el de las imágenes recicladas, que solo aparece al volver de otra pantalla.
+    Eso me enseñó que el contexto de OpenGL puede crearse varias veces durante la vida de una aplicación, y que los recursos
+    deben poder cargarse de nuevo.
+  </p>
+</section>
+
+<section>
+  <h2 class="sec">Bibliografía</h2>
+  <ul class="biblio">
+    <li>Cifuentes A., Alejandro S. <em>Cubo3D con Imágenes</em>. Material de la asignatura Desarrollo de Aplicaciones Móviles Nativas, IPN-ESCOM/UPIIZ.</li>
+    <li>Android Developers. <em>OpenGL ES</em>. <code class="inline">developer.android.com/develop/ui/views/graphics/opengl</code></li>
+    <li>Android Developers. <em>GLSurfaceView</em>. <code class="inline">developer.android.com/reference/android/opengl/GLSurfaceView</code></li>
+  </ul>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conversión de voz a texto</title>
+<style>
+@page { size: letter; margin: 20mm 22mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; margin: 0; color: #000; }
+h1 { font-size: 16pt; margin: 14px 0 8px; }
+h2 { font-size: 13pt; margin: 12px 0 6px; }
+h1, h2 { break-after: avoid; }
+.portada { text-align: center; break-after: page; font-size: 12.5pt; }
+.logos { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
+.logos img:first-child { height: 120px; }
+.logos img:last-child { height: 92px; }
+.esc { font-size: 15.5pt; font-weight: bold; margin: 8px 0; }
+.tema { font-size: 15.5pt; font-weight: bold; margin: 50px 0; }
+.portada p { margin: 14px 0; }
+.rejilla { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+figure { margin: 6px 0; width: 30%; text-align: center; break-inside: avoid; }
+figure img { width: 80%; border: 1px solid #999; }
+figcaption { font-style: italic; font-size: 9pt; }
+</style>
+</head>
+<body>
+<div class="portada">
+<div class="logos"><img src="logo-000.png" alt="IPN"><img src="logo-001.png" alt="ESCOM"></div>
+<div class="esc">INSTITUTO POLITÉCNICO NACIONAL</div>
+<div class="esc">ESCUELA SUPERIOR DE CÓMPUTO (ESCOM)</div>
+<p>Asignatura: Desarrollo de Aplicaciones Móviles Nativas</p>
+<p>Grupo: 7CM4</p>
+<p>Profesor: Dr. Alejandro S. Cifuentes A.</p>
+<div class="tema">Conversión de voz a texto</div>
+<p>Alumno: Angel Frausto Robles</p>
+<p>Fecha: 4 de diciembre de 2026</p>
+</div>
+<h1>1. Introducción</h1>
+<p>El reconocimiento de voz permite escribir hablando. Android ofrece dos caminos: lanzar la ventana del sistema con RecognizerIntent o usar la clase SpeechRecognizer dentro de la propia aplicación. En esta práctica se usan los dos.</p>
+<p>Objetivos:</p>
+<ul>
+<li>Convertir voz a texto en Compose y mostrarlo en un recuadro central.</li>
+<li>Hacer lo mismo en Java y XML.</li>
+<li>Reconocer la voz mientras se mantiene presionado el botón.</li>
+</ul>
+<h1>2. Desarrollo</h1>
+<h2>2.1 Menú de la aplicación</h2>
+<p>El menú reúne las tres versiones. El emulador no tiene micrófono disponible, por lo que las capturas muestran las pantallas y la ventana de reconocimiento, sin un texto dictado.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/01_menu.png" alt=""><figcaption>Figura 1. Menú principal.</figcaption></figure>
+</div>
+<h2>2.2 Versión en Compose</h2>
+<p>El resultado se muestra en un recuadro al centro, como pide la modificación del ejercicio.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/02_compose.png" alt=""><figcaption>Figura 2. Recuadro central.</figcaption></figure>
+<figure><img src="../screenshots/03_compose_escuchando.png" alt=""><figcaption>Figura 3. Ventana de reconocimiento.</figcaption></figure>
+</div>
+<h2>2.3 Versión en Java y XML</h2>
+<p>El botón del micrófono lanza RecognizerIntent y el resultado se recibe en onActivityResult.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/04_java.png" alt=""><figcaption>Figura 4. Pantalla en Java.</figcaption></figure>
+<figure><img src="../screenshots/05_java_escuchando.png" alt=""><figcaption>Figura 5. Ventana de reconocimiento.</figcaption></figure>
+</div>
+<h2>2.4 Ejemplo 2: mantener el botón</h2>
+<p>Aquí se pide el permiso RECORD_AUDIO. Al presionar el botón empieza a escuchar y al soltarlo se detiene.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/06_ejemplo2.png" alt=""><figcaption>Figura 6. Ejemplo 2.</figcaption></figure>
+</div>
+
+<h1>3. Conclusiones</h1>
+<p>RecognizerIntent es la forma más corta, porque el sistema se encarga de la ventana y del permiso. SpeechRecognizer requiere el permiso de audio, pero deja controlar cuándo se escucha.</p>
+<p>El reconocimiento depende de un servicio instalado en el teléfono, así que la aplicación debe avisar cuando no existe.</p>
+<h1>4. Bibliografía</h1>
+<ul>
+<li>Cifuentes, A. Conversión de voz a texto. Guía de la práctica, Desarrollo de Aplicaciones Móviles Nativas, ESCOM-IPN.</li>
+<li>Android Developers. Documentación para desarrolladores. https://developer.android.com/</li>
+<li>Android Developers. Jetpack Compose. https://developer.android.com/compose</li>
+</ul>
+</body>
+</html>

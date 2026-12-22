@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Material Design</string>
+    <string name="nombre_alumno">Vanesa Rodríguez Verdín Sandoval</string>
+    <string name="action_settings">Configuración</string>
+    <string name="action_search">Buscar</string>
+    <string name="drawer_open">Abrir</string>
+    <string name="drawer_close">Cerrar</string>
+
+    <string name="nav_item_home">Inicio</string>
+    <string name="nav_item_friends">Amigos</string>
+    <string name="nav_item_notifications">Mensajes</string>
+    <string name="nav_item_koch">Koch</string>
+
+    <!-- Etiquetas del menú del panel de navegación -->
+    <string-array name="nav_drawer_labels">
+        <item>@string/nav_item_home</item>
+        <item>@string/nav_item_friends</item>
+        <item>@string/nav_item_notifications</item>
+        <item>@string/nav_item_koch</item>
+    </string-array>
+
+    <string name="title_home">Inicio</string>
+    <string name="title_friends">Amigos</string>
+    <string name="title_messages">Mensajes</string>
+    <string name="title_koch">Figura de Koch</string>
+
+    <string name="home_label">INICIO</string>
+    <string name="friends_label">AMIGOS</string>
+    <string name="messages_label">MENSAJES</string>
+    <string name="fragment_hint_home">Edita fragment_home.xml para cambiar la apariencia</string>
+    <string name="fragment_hint_friends">Edita fragment_friends.xml para cambiar la apariencia</string>
+    <string name="fragment_hint_messages">Edita fragment_messages.xml para cambiar la apariencia</string>
+    <string name="search_selected">¡Se seleccionó la acción de búsqueda!</string>
+    <string name="koch_hint">Toca la figura para aumentar las iteraciones</string>
+</resources>

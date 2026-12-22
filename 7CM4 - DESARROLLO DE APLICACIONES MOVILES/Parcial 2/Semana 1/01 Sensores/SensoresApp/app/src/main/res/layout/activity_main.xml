@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/nombre_alumno"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:text="La clase Sensor"
+            android:textSize="22sp" />
+
+        <Button android:id="@+id/btnTexto" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ejemplo 1: sensores en texto (Java)" />
+        <Button android:id="@+id/btnLista" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ejercicio 1: sensores en ListView (Java)" />
+        <Button android:id="@+id/btnAcel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Acelerómetro (Java)" />
+        <Button android:id="@+id/btnMag" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campo magnético (Java)" />
+        <Button android:id="@+id/btnListaKt" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ejercicio 2: sensores en ListView (Kotlin)" />
+        <Button android:id="@+id/btnAcelKt" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Acelerómetro (Kotlin)" />
+        <Button android:id="@+id/btnMagKt" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Campo magnético (Kotlin)" />
+    </LinearLayout>
+</ScrollView>

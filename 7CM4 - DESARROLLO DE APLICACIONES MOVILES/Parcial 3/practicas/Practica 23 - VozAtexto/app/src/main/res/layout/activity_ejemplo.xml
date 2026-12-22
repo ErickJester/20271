@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#57FFEB3B"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:text="Angel Frausto Robles"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/xtv"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#E3BEBE"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp"
+        android:text="Digite el botón y diga algo..." />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ImageButton
+        android:id="@+id/xib"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginBottom="120dp"
+        android:contentDescription="Micrófono"
+        android:scaleType="fitCenter"
+        android:src="@drawable/baseline_mic_24" />
+</LinearLayout>

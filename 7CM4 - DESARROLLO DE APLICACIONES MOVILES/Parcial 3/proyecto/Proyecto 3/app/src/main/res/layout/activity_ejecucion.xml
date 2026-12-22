@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvNombreTerapia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvReloj"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-light"
+        android:textSize="44sp" />
+
+    <TextView
+        android:id="@+id/tvFrecuencia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/turquesa"
+        android:textSize="22sp" />
+
+    <com.example.myproyecto.CabinaView
+        android:id="@+id/cabina"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="3" />
+
+    <com.example.myproyecto.OndaDienteSierra
+        android:id="@+id/miGraficaVisual"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="2"
+        android:background="@drawable/fondo_tarjeta" />
+
+    <Button
+        android:id="@+id/btnDetener"
+        style="@style/Boton"
+        android:layout_marginTop="16dp"
+        android:text="Abortar misión" />
+</LinearLayout>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Otros filtros para imágenes</title>
+<style>
+@page { size: letter; margin: 20mm 22mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; margin: 0; color: #000; }
+h1 { font-size: 16pt; margin: 14px 0 8px; }
+h2 { font-size: 13pt; margin: 12px 0 6px; }
+h1, h2 { break-after: avoid; }
+.portada { text-align: center; break-after: page; font-size: 12.5pt; }
+.logos { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
+.logos img:first-child { height: 120px; }
+.logos img:last-child { height: 92px; }
+.esc { font-size: 15.5pt; font-weight: bold; margin: 8px 0; }
+.tema { font-size: 15.5pt; font-weight: bold; margin: 50px 0; }
+.portada p { margin: 14px 0; }
+.rejilla { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+figure { margin: 6px 0; width: 30%; text-align: center; break-inside: avoid; }
+figure img { width: 80%; border: 1px solid #999; }
+figcaption { font-style: italic; font-size: 9pt; }
+</style>
+</head>
+<body>
+<div class="portada">
+<div class="logos"><img src="logo-000.png" alt="IPN"><img src="logo-001.png" alt="ESCOM"></div>
+<div class="esc">INSTITUTO POLITÉCNICO NACIONAL</div>
+<div class="esc">ESCUELA SUPERIOR DE CÓMPUTO (ESCOM)</div>
+<p>Asignatura: Desarrollo de Aplicaciones Móviles Nativas</p>
+<p>Grupo: 7CM4</p>
+<p>Profesor: Dr. Alejandro S. Cifuentes A.</p>
+<div class="tema">Otros filtros para imágenes</div>
+<p>Alumno: Angel Frausto Robles</p>
+<p>Fecha: 4 de diciembre de 2026</p>
+</div>
+<h1>1. Introducción</h1>
+<p>Además de los filtros básicos existen ajustes de color, de nitidez y de decoración. Esta aplicación en Compose permite abrir una foto, elegir un efecto, ajustar su intensidad y guardar el resultado.</p>
+<p>Objetivos:</p>
+<ul>
+<li>Aplicar filtros con matrices de color, por píxel y por convolución.</li>
+<li>Controlar la intensidad de cada efecto.</li>
+<li>Guardar la imagen filtrada en el teléfono.</li>
+</ul>
+<h1>2. Desarrollo</h1>
+<h2>2.1 Pantalla inicial</h2>
+<p>La aplicación abre con una imagen de muestra. Abrir carga otra foto desde el selector del sistema. La arquitectura separa la pantalla, el ViewModel y el motor de filtros.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/01_inicio.png" alt=""><figcaption>Figura 1. Pantalla inicial.</figcaption></figure>
+<figure><img src="../screenshots/02_menu_filtros.png" alt=""><figcaption>Figura 2. Menú de filtros.</figcaption></figure>
+</div>
+<h2>2.2 Filtros aplicados</h2>
+<p>Las capturas usan la intensidad de 60 por ciento. Cada filtro parte de la imagen original, no del resultado anterior.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/03_blanco_negro.png" alt=""><figcaption>Figura 3. Blanco y negro.</figcaption></figure>
+<figure><img src="../screenshots/04_contraste.png" alt=""><figcaption>Figura 4. Contraste.</figcaption></figure>
+<figure><img src="../screenshots/05_exposicion.png" alt=""><figcaption>Figura 5. Exposición.</figcaption></figure>
+<figure><img src="../screenshots/06_tono.png" alt=""><figcaption>Figura 6. Tono.</figcaption></figure>
+<figure><img src="../screenshots/07_nitidez.png" alt=""><figcaption>Figura 7. Nitidez.</figcaption></figure>
+<figure><img src="../screenshots/08_vineta.png" alt=""><figcaption>Figura 8. Viñeta.</figcaption></figure>
+<figure><img src="../screenshots/09_borde.png" alt=""><figcaption>Figura 9. Borde blanco.</figcaption></figure>
+</div>
+<h2>2.3 Guardar la imagen</h2>
+<p>El botón Guardar escribe un PNG en Pictures/FiltrosCompose mediante MediaStore.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/10_guardar.png" alt=""><figcaption>Figura 10. Imagen guardada.</figcaption></figure>
+</div>
+
+<h1>3. Conclusiones</h1>
+<p>Las matrices de color resuelven blanco y negro, contraste, exposición y saturación cambiando solo los coeficientes. Los efectos como nitidez necesitan mirar los píxeles vecinos.</p>
+<p>Mantener el original sin modificar permite probar efectos e intensidades sin que la foto se degrade.</p>
+<h1>4. Bibliografía</h1>
+<ul>
+<li>Cifuentes, A. Otros filtros para imágenes. Guía de la práctica, Desarrollo de Aplicaciones Móviles Nativas, ESCOM-IPN.</li>
+<li>Android Developers. Documentación para desarrolladores. https://developer.android.com/</li>
+<li>Android Developers. Jetpack Compose. https://developer.android.com/compose</li>
+</ul>
+</body>
+</html>

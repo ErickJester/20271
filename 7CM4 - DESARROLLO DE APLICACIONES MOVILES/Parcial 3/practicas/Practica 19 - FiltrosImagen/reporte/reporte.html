@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Imágenes con filtros</title>
+<style>
+@page { size: letter; margin: 20mm 22mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; margin: 0; color: #000; }
+h1 { font-size: 16pt; margin: 14px 0 8px; }
+h2 { font-size: 13pt; margin: 12px 0 6px; }
+h1, h2 { break-after: avoid; }
+.portada { text-align: center; break-after: page; font-size: 12.5pt; }
+.logos { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
+.logos img:first-child { height: 120px; }
+.logos img:last-child { height: 92px; }
+.esc { font-size: 15.5pt; font-weight: bold; margin: 8px 0; }
+.tema { font-size: 15.5pt; font-weight: bold; margin: 50px 0; }
+.portada p { margin: 14px 0; }
+.rejilla { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+figure { margin: 6px 0; width: 30%; text-align: center; break-inside: avoid; }
+figure img { width: 80%; border: 1px solid #999; }
+figcaption { font-style: italic; font-size: 9pt; }
+</style>
+</head>
+<body>
+<div class="portada">
+<div class="logos"><img src="logo-000.png" alt="IPN"><img src="logo-001.png" alt="ESCOM"></div>
+<div class="esc">INSTITUTO POLITÉCNICO NACIONAL</div>
+<div class="esc">ESCUELA SUPERIOR DE CÓMPUTO (ESCOM)</div>
+<p>Asignatura: Desarrollo de Aplicaciones Móviles Nativas</p>
+<p>Grupo: 7CM4</p>
+<p>Profesor: Dr. Alejandro S. Cifuentes A.</p>
+<div class="tema">Imágenes con filtros</div>
+<p>Alumno: Angel Frausto Robles</p>
+<p>Fecha: 4 de diciembre de 2026</p>
+</div>
+<h1>1. Introducción</h1>
+<p>Un filtro cambia los colores de los píxeles de una imagen. En esta práctica se cargan imágenes como Bitmap y se les aplican filtros de dos formas: con ColorMatrix y Canvas en Java, y recorriendo los píxeles en Kotlin con Jetpack Compose.</p>
+<p>Objetivos:</p>
+<ul>
+<li>Cargar una imagen desde los recursos y desde la galería del teléfono.</li>
+<li>Aplicar los filtros de escala de grises, borroso, invertido y sepia.</li>
+<li>Restablecer la imagen original.</li>
+</ul>
+<h1>2. Desarrollo</h1>
+<h2>2.1 Menú de la aplicación</h2>
+<p>Los dos ejercicios están en una sola aplicación y se eligen desde un menú.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/01_menu.png" alt=""><figcaption>Figura 1. Menú principal.</figcaption></figure>
+</div>
+<h2>2.2 Ejemplo 1: escala de grises en Java</h2>
+<p>La imagen se lee con BitmapFactory.decodeResource. Después se dibuja en un Canvas con un Paint cuyo ColorMatrix tiene saturación cero. Se muestran la original y la filtrada en dos ImageView.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/02_grises_java.png" alt=""><figcaption>Figura 2. Imagen original y en escala de grises.</figcaption></figure>
+</div>
+<h2>2.3 Ejercicio 1: filtros en Compose</h2>
+<p>Cada botón aplica un filtro sobre la imagen original. El cálculo se hace fuera del hilo principal. Grises usa el promedio de los tres canales, invertido resta cada canal a 255, sepia combina los canales con coeficientes fijos y borroso promedia una ventana de 5 por 5 píxeles.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/03_original.png" alt=""><figcaption>Figura 3. Imagen original.</figcaption></figure>
+<figure><img src="../screenshots/04_grises.png" alt=""><figcaption>Figura 4. Filtro grises.</figcaption></figure>
+<figure><img src="../screenshots/05_borroso.png" alt=""><figcaption>Figura 5. Filtro borroso.</figcaption></figure>
+<figure><img src="../screenshots/06_invertido.png" alt=""><figcaption>Figura 6. Filtro invertido.</figcaption></figure>
+<figure><img src="../screenshots/07_sepia.png" alt=""><figcaption>Figura 7. Filtro sepia.</figcaption></figure>
+</div>
+<h2>2.4 Carga desde la galería</h2>
+<p>El botón Cargar de galería abre el selector de fotos del sistema, por lo que no se piden permisos de almacenamiento. Las fotos grandes se reducen antes de filtrarlas.</p>
+
+<h1>3. Conclusiones</h1>
+<p>Con ColorMatrix se obtiene la escala de grises en pocas líneas, porque el sistema hace el cálculo al dibujar. Recorrer los píxeles da más libertad, pero obliga a cuidar el tiempo de procesamiento.</p>
+<p>El filtro borroso es el más costoso, ya que revisa los vecinos de cada píxel. Ejecutarlo en segundo plano evita que la pantalla se congele.</p>
+<h1>4. Bibliografía</h1>
+<ul>
+<li>Cifuentes, A. Imágenes con filtros. Guía de la práctica, Desarrollo de Aplicaciones Móviles Nativas, ESCOM-IPN.</li>
+<li>Android Developers. Documentación para desarrolladores. https://developer.android.com/</li>
+<li>Android Developers. Jetpack Compose. https://developer.android.com/compose</li>
+</ul>
+</body>
+</html>

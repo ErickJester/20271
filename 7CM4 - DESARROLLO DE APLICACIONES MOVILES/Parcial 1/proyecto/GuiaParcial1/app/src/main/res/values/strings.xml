@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">GuiaParcial1</string>
+    <string name="nombre_alumno">Angel Frausto Robles</string>
+    <string name="titulo_patron">Dibujar el siguiente patrón\nuniendo los puntos</string>
+    <string name="patron_invalido">Patrón inválido, dibuja un nuevo patrón</string>
+    <string name="patron_valido">Patrón válido</string>
+    <string name="titulo_valores">Ingresar los valores solicitados</string>
+    <string name="iteraciones">Iteraciones:</string>
+    <string name="color">Color:</string>
+    <string name="rojo">Rojo</string>
+    <string name="azul">Azul</string>
+    <string name="amarillo">Amarillo</string>
+    <string name="aceptar">ACEPTAR</string>
+    <string name="repetir">REPETIR</string>
+    <string name="salir">SALIR</string>
+    <string name="elige_valores">Elige las iteraciones y el color</string>
+
+</resources>

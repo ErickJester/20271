@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto 2</title>
+<style>
+@page { size: letter; margin: 22mm 24mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.38; color: #000; margin: 0; }
+h1 { font-size: 16pt; margin: 16px 0 8px; }
+h2 { font-size: 13pt; margin: 14px 0 6px; }
+h3 { font-size: 11pt; margin: 12px 0 4px; }
+h1, h2, h3 { break-after: avoid; }
+p { margin: 6px 0; }
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 10pt; }
+th, td { border: 1px solid #777; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #e6e6e6; }
+tr, figure, pre, .hueco { break-inside: avoid; }
+figure { margin: 10px 0; text-align: center; }
+figure img { width: 70%; }
+table { break-inside: avoid; }
+figcaption { font-style: italic; font-size: 10pt; }
+pre { font-size: 8.5pt; color: #333; margin: 6px 0 6px 10px; white-space: pre-wrap; }
+.portada { text-align: center; break-after: page; font-size: 12.5pt; }
+.logos { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 50px; }
+.logos img:first-child { height: 120px; }
+.logos img:last-child { height: 92px; }
+.portada .esc { font-size: 15.5pt; font-weight: bold; margin: 8px 0; }
+.portada .tema { font-size: 15.5pt; font-weight: bold; margin: 40px 0; }
+.portada p { margin: 11px 0; }
+.hueco { border: 1px dashed #888; color: #555; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; margin: 10px 0 4px; }
+.foto { height: 75mm; }
+.firma { height: 22mm; }
+.salto { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+<div class="logos"><img src="logo-000.png" alt="IPN"><img src="logo-001.png" alt="ESCOM"></div>
+<div class="esc">INSTITUTO POLITÉCNICO NACIONAL</div>
+<div class="esc">ESCUELA SUPERIOR DE CÓMPUTO (ESCOM)</div>
+<br>
+<p>Asignatura: Desarrollo de Aplicaciones Móviles Nativas</p>
+<p>Grupo: 7CM4</p>
+<p>Profesor: Alejandro Cifuentes</p>
+<div class="tema">Proyecto 2: AI Gemma 4 con Android, ESP32,<br>Wi-Fi y 4 sensores</div>
+<p>Integrantes del equipo:</p>
+<p>Alva Galicia Diego Sebastián</p>
+<p>Torres Larios Andrés Emiliano</p>
+<p>Frausto Robles Ángel</p>
+<p>Vanesa Rodríguez Verdín Sandoval</p>
+<br>
+<p>Fecha: 2 de diciembre de 2026</p>
+</div>
+
+<h1>1. Introducción</h1>
+<p>Un sistema de monitoreo inteligente mide señales físicas, las presenta al usuario y le ayuda a decidir qué hacer. En este proyecto un ESP32 mide cuatro señales: las revoluciones por minuto (RPM) de una hélice, el voltaje de la escobilla de un potenciómetro, la temperatura de un objeto a distancia y un campo magnético. Las lecturas se muestran en una pantalla OLED y se envían por Wi-Fi a una aplicación Android escrita en Kotlin con Jetpack Compose.</p>
+<p>La aplicación grafica cada medición e integra el modelo Gemma 4 E2B-it, que se ejecuta dentro de la tablet sin necesidad de internet. Gemma analiza las lecturas y recomienda una acción; la decisión final la toma el usuario.</p>
+<h2>Objetivo general</h2>
+<p>Diseñar una aplicación móvil inteligente que permita la medición remota de señales digitales y analógicas (temperatura, voltaje, magnetismo y RPM) y que tome decisiones en forma conjunta con el usuario.</p>
+<h2>Objetivos específicos</h2>
+<ul>
+<li>Medir la temperatura de un objeto sin contacto con el sensor infrarrojo MLX90614.</li>
+<li>Medir el voltaje de la escobilla de un potenciómetro.</li>
+<li>Medir el campo magnético con el sensor lineal de efecto Hall SS49E.</li>
+<li>Calcular las RPM de una hélice de 2 o 3 aspas con un sensor infrarrojo e interrupciones.</li>
+<li>Mostrar los datos en forma gráfica en Android.</li>
+<li>Integrar el modelo Gemma 4 para apoyar la toma de decisiones.</li>
+</ul>
+
+<h1>2. Desarrollo</h1>
+<h2>2.1 Principio de funcionamiento</h2>
+<p>El ESP32 funciona como punto de acceso Wi-Fi y servidor WebSocket. Cada segundo lee los sensores, actualiza la pantalla OLED y envía un mensaje JSON a la tablet. La aplicación guarda el último minuto de lecturas, las grafica y calcula la posición de cada valor dentro del rango configurado:</p>
+<p>% = (valor - mínimo) / (máximo - mínimo) x 100</p>
+<p>Cuando el usuario pulsa <b>Analizar sensores</b>, la aplicación envía a Gemma los valores, sus porcentajes y su estado. Gemma responde con una recomendación y el usuario decide.</p>
+<figure><img src="../diagramas/01_arquitectura.png" alt=""><figcaption>Figura 1. Arquitectura del sistema.</figcaption></figure>
+
+<h3>Temperatura (MLX90614)</h3>
+<p>Es un sensor infrarrojo que se comunica por I2C (dirección 0x5A). Entrega la temperatura del objeto al que apunta y la temperatura ambiente. Conviene colocarlo a 1 o 2 cm del objeto.</p>
+<h3>Voltaje (potenciómetro)</h3>
+<p>La escobilla entrega entre 0 y 3.3 V, que el ESP32 lee con su convertidor analógico digital. Para voltajes mayores se usa un divisor resistivo y un factor de voltaje:</p>
+<p>factor = (R1 + R2) / R2 &nbsp;&nbsp;&nbsp; V medido = V en el pin x factor</p>
+<p>Con R1 = 47 kΩ y R2 = 10 kΩ el factor es 5.7 y se pueden medir los 16 V que pide el proyecto.</p>
+<h3>Campo magnético (SS49E)</h3>
+<p>Su salida es lineal. Sin campo entrega cerca de la mitad de la alimentación, por lo que el ESP32 calibra ese cero al encender. A 3.3 V la sensibilidad es de aproximadamente 0.92 mV/G:</p>
+<p>B [G] = (V salida - V cero) / 0.92 &nbsp;&nbsp;&nbsp; B [mT] = B [G] / 10</p>
+<h3>RPM (tacómetro infrarrojo)</h3>
+<p>Cada aspa que pasa frente al sensor genera un pulso. Las RPM se calculan con:</p>
+<p>RPM = pulsos x 60 000 / (número de aspas x tiempo en ms)</p>
+
+<h2>2.2 Material utilizado</h2>
+<table>
+<tr><th>Componente</th><th>Función</th></tr>
+<tr><td>ESP32 DevKit</td><td>Lee los sensores y transmite por Wi-Fi</td></tr>
+<tr><td>Módulo tacómetro infrarrojo con comparador LM393</td><td>Detecta el paso de las aspas</td></tr>
+<tr><td>Hélice de 2 o 3 aspas con motor</td><td>Elemento a medir</td></tr>
+<tr><td>Potenciómetro 10 kΩ</td><td>Señal de voltaje variable</td></tr>
+<tr><td>Sensor de efecto Hall SS49E</td><td>Mide el campo magnético</td></tr>
+<tr><td>Sensor infrarrojo MLX90614 (GY-906)</td><td>Mide la temperatura sin contacto</td></tr>
+<tr><td>Pantalla OLED SSD1306 128x64 I2C</td><td>Muestra las lecturas en el circuito</td></tr>
+<tr><td>Samsung Galaxy Tab S10+</td><td>Ejecuta la aplicación y Gemma 4</td></tr>
+</table>
+
+<h2>2.3 Conexiones</h2>
+<table>
+<tr><th>Pin del ESP32</th><th>Se conecta a</th></tr>
+<tr><td>3V3 y GND</td><td>Alimentación y tierra común de los sensores y la OLED</td></tr>
+<tr><td>GPIO16</td><td>Salida digital del tacómetro infrarrojo</td></tr>
+<tr><td>GPIO34</td><td>Escobilla del potenciómetro (entrada analógica)</td></tr>
+<tr><td>GPIO35</td><td>Salida del SS49E (entrada analógica)</td></tr>
+<tr><td>GPIO21</td><td>SDA del MLX90614 y de la OLED</td></tr>
+<tr><td>GPIO22</td><td>SCL del MLX90614 y de la OLED</td></tr>
+</table>
+<p>Ningún pin analógico debe recibir más de 3.3 V. Se usan entradas del ADC1 porque las del ADC2 no pueden leerse mientras el Wi-Fi está encendido.</p>
+<figure><img src="../diagramas/02_conexiones_esp32.png" alt=""><figcaption>Figura 2. Diagrama de conexiones.</figcaption></figure>
+
+<h2>2.4 Calibración de los sensores</h2>
+<ul>
+<li>El ESP32 debe encenderse sin imanes cerca del SS49E, porque en ese momento calibra el cero.</li>
+<li>El potenciómetro del módulo LM393 se ajusta hasta que su LED cambie con cada aspa. La luz del sol y los focos intensos pueden generar pulsos falsos.</li>
+<li>El número de aspas configurado debe coincidir con la hélice.</li>
+<li>El MLX90614 se coloca a 1 o 2 cm del objeto. Las superficies metálicas brillantes dan lecturas bajas.</li>
+</ul>
+
+<h2>2.5 Firmware del ESP32</h2>
+<p>El programa se escribió en C++ con Arduino IDE (archivo Sensor.ino) y realiza lo siguiente:</p>
+<ul>
+<li>Crea la red "ESP32 Tacometro WiFi" con IP 192.168.4.1 y un servidor WebSocket en el puerto 81.</li>
+<li>Cuenta los pulsos del tacómetro con una interrupción en el flanco de bajada.</li>
+<li>Cada 50 ms promedia y filtra la lectura del potenciómetro.</li>
+<li>Cada segundo calcula las RPM, lee los demás sensores, actualiza la OLED y envía los datos.</li>
+<li>Guarda en memoria el factor de voltaje, las aspas y las RPM máximas que envía la aplicación.</li>
+</ul>
+<figure><img src="../diagramas/06_ciclo_esp32.png" alt=""><figcaption>Figura 3. Ciclo de trabajo del ESP32.</figcaption></figure>
+<p>Conteo de pulsos y cálculo del antirrebote:</p>
+<pre>void IRAM_ATTR calcularPulso() {
+    unsigned long t = micros();
+    if (t - ultimoPulso &gt; debounceUs) {
+        conteoPulsos++;
+        ultimoPulso = t;
+    }
+}
+
+void calcularDebounce() {
+    unsigned long periodoUs = 60000000.0 / (rpmMax * numAspas);
+    debounceUs = max(100UL, periodoUs / 2);
+}</pre>
+<p>El antirrebote es la mitad del tiempo entre aspas. Con 7,000 RPM y 3 aspas es de 1,428 µs, lo que permite leer hasta 14,000 RPM.</p>
+<figure><img src="../diagramas/08_antirrebote.png" alt=""><figcaption>Figura 4. Antirrebote del tacómetro.</figcaption></figure>
+<p>Cálculo y envío de las lecturas:</p>
+<pre>int rpm = (int)(pulsos * 60000.0 / (numAspas * dt));
+float volts = leerVolts();
+float gauss = leerGauss();
+float mT = gauss / 10.0;
+
+snprintf(mensaje, sizeof(mensaje),
+         "{\"tipo\":\"datos\",\"rpm\":%d,\"volts\":%.2f,\"temp\":%.1f,\"tempAmb\":%.1f,\"gauss\":%.1f,\"mT\":%.2f}",
+         rpm, volts, tempOk ? tempObj : -999.0, tempOk ? tempAmb : -999.0, gauss, mT);
+webSocket.broadcastTXT(mensaje);</pre>
+<p>Bibliotecas: Adafruit GFX, Adafruit SSD1306, Adafruit MLX90614 y WebSockets (Markus Sattler).</p>
+
+<h2>2.6 Aplicación Android</h2>
+<p>La aplicación está desarrollada en Kotlin con Jetpack Compose y sigue la arquitectura MVVM. Sus archivos principales son:</p>
+<table>
+<tr><th>Archivo</th><th>Función</th></tr>
+<tr><td>MainActivity.kt</td><td>Punto de entrada; mantiene la pantalla encendida</td></tr>
+<tr><td>ControlViewModel.kt</td><td>Estado de la aplicación y lógica principal</td></tr>
+<tr><td>Modelos.kt</td><td>Sensores, rangos, lecturas y evaluación</td></tr>
+<tr><td>RepositorioConfiguracion.kt</td><td>Guarda la configuración</td></tr>
+<tr><td>ConexionEsp32.kt</td><td>Cliente WebSocket con reconexión</td></tr>
+<tr><td>MotorGemma.kt y Prompts.kt</td><td>Carga de Gemma 4 y textos que se le envían</td></tr>
+<tr><td>PantallaControl.kt, TarjetaSensor.kt, PanelGemma.kt, DialogoConfiguracion.kt</td><td>Interfaz de usuario</td></tr>
+</table>
+<figure><img src="../diagramas/04_arquitectura_app.png" alt=""><figcaption>Figura 5. Arquitectura de la aplicación.</figcaption></figure>
+<p>La pantalla principal tiene una barra con el estado de la conexión y los botones Configurar y Salir, cuatro tarjetas con valor, porcentaje y gráfica del último minuto, y el panel de Gemma con el botón Analizar sensores y el campo de decisión.</p>
+<figure><img src="../diagramas/07_interfaz.png" alt=""><figcaption>Figura 6. Diseño de la interfaz en la tablet.</figcaption></figure>
+
+<h3>Configuración</h3>
+<table>
+<tr><th>Parámetro</th><th>Valor por defecto</th></tr>
+<tr><td>IP y puerto</td><td>192.168.4.1 : 81</td></tr>
+<tr><td>RPM mínima y máxima</td><td>0 a 7,000</td></tr>
+<tr><td>Aspas</td><td>3</td></tr>
+<tr><td>Voltaje</td><td>0 a 3.3 V, factor 1</td></tr>
+<tr><td>Temperatura</td><td>15 a 42 °C</td></tr>
+<tr><td>Campo magnético</td><td>-90 a 90 mT</td></tr>
+<tr><td>Margen de alerta</td><td>10 %</td></tr>
+</table>
+<p>Todos estos valores se pueden cambiar en la ventana Configurar. Al guardar, el factor de voltaje, las aspas y las RPM máximas se envían al ESP32.</p>
+
+<h2>2.7 Integración con Gemma 4</h2>
+<p>Se usa el modelo gemma-4-E2B-it.litertlm (cerca de 2.6 GB) con la biblioteca LiteRT-LM. El archivo se selecciona una vez desde Configurar y la aplicación lo copia a su memoria interna. El motor intenta usar la GPU y, si falla, usa la CPU.</p>
+<p>La aplicación calcula los porcentajes y los estados antes de consultar al modelo, para que Gemma solo interprete los datos y redacte la recomendación:</p>
+<table>
+<tr><th>Estado</th><th>Condición</th></tr>
+<tr><td>FUERA DE RANGO</td><td>El valor sale del mínimo o del máximo</td></tr>
+<tr><td>CERCA DEL LÍMITE</td><td>El valor está dentro del margen de alerta</td></tr>
+<tr><td>NORMAL</td><td>Cualquier otro caso</td></tr>
+</table>
+<figure><img src="../diagramas/05_flujo_gemma.png" alt=""><figcaption>Figura 7. Decisión conjunta con Gemma.</figcaption></figure>
+<p>Gemma no controla el sistema: no enciende, apaga ni ajusta nada. Solo recomienda y el usuario realiza la acción.</p>
+
+<h2>2.8 Comunicación Wi-Fi</h2>
+<table>
+<tr><th>Elemento</th><th>Detalle</th></tr>
+<tr><td>Tipo de conexión</td><td>Punto de acceso del ESP32 y servidor WebSocket</td></tr>
+<tr><td>Red Wi-Fi</td><td>ESP32 Tacometro WiFi</td></tr>
+<tr><td>Dirección</td><td>IP 192.168.4.1, puerto 81</td></tr>
+<tr><td>Del ESP32 a la aplicación</td><td>JSON con las lecturas, una vez por segundo</td></tr>
+<tr><td>De la aplicación al ESP32</td><td>factorVolt, aspas y rpmMax; el ESP32 confirma</td></tr>
+<tr><td>Requisito previo</td><td>Conectar la tablet a la red del ESP32 aunque indique que no tiene internet</td></tr>
+</table>
+<figure><img src="../diagramas/03_flujo_datos.png" alt=""><figcaption>Figura 8. Flujo de datos.</figcaption></figure>
+
+<h1>3. Conclusiones</h1>
+<h2>Conclusiones personales</h2>
+<h3>Alva Galicia Diego Sebastián</h3>
+<p>Para mí lo más interesante del proyecto es que cada sensor pide una forma distinta de leerse. Las RPM se cuentan con interrupciones, el potenciómetro y el sensor Hall son señales analógicas y el MLX90614 se comunica por I2C. Juntarlos en un solo ESP32 obliga a pensar en tiempos, voltajes y pines, y no solo en el código. Un dato mal acondicionado en el circuito ya no se puede corregir en la aplicación.</p>
+<h3>Torres Larios Andrés Emiliano</h3>
+<p>Me llamó la atención la parte de la comunicación. El ESP32 crea su propia red y manda las lecturas por WebSocket, así que la tablet recibe los datos sin depender de un router ni de internet. Usar mensajes JSON hace que el protocolo sea fácil de leer y de ampliar, y permite que la aplicación también envíe la configuración de regreso al microcontrolador.</p>
+<h3>Frausto Robles Ángel</h3>
+<p>Aprendí que en una aplicación de monitoreo la interfaz importa tanto como la medición. Mostrar cada valor con su porcentaje, su rango y una gráfica del último minuto permite entender el estado del sistema de un vistazo. Compose facilita esto porque la pantalla se actualiza sola cuando cambian los datos, y separar la lógica en un ViewModel mantiene el código ordenado.</p>
+<h3>Vanesa Rodríguez Verdín Sandoval</h3>
+<p>La integración de Gemma 4 me hizo ver la inteligencia artificial como un apoyo y no como la que manda. El modelo funciona dentro de la tablet, interpreta las lecturas y propone una acción, pero la decisión sigue siendo de la persona. También es claro que tiene límites, por eso conviene que la aplicación haga los cálculos y el modelo solo los explique.</p>
+<h1>4. Bibliografía</h1>
+<ul>
+<li>Cifuentes, A. Proyecto 2: AI Gemma 4 con Android, Arduino, BT/Wi-Fi y 4 sensores. Desarrollo de Aplicaciones Móviles Nativas, ESCOM-IPN.</li>
+<li>Google AI Edge. LiteRT-LM en Android. https://ai.google.dev/edge/litert-lm/android</li>
+<li>Google. Gemma 4 E2B-it para LiteRT-LM. https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm</li>
+<li>Honeywell. SS49E Linear Hall-effect Sensor, hoja de datos.</li>
+<li>Melexis. MLX90614 Infrared Thermometer, hoja de datos.</li>
+<li>Java-WebSocket. https://github.com/TooTallNate/Java-WebSocket</li>
+<li>arduinoWebSockets (Markus Sattler). https://github.com/Links2004/arduinoWebSockets</li>
+<li>Espressif. Documentación del ESP32 para Arduino. https://docs.espressif.com/projects/arduino-esp32/</li>
+<li>Android Developers. https://developer.android.com/</li>
+</ul>
+</body>
+</html>

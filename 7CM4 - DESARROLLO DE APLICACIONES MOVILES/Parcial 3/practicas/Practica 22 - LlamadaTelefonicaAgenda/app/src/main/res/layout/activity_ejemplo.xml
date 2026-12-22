@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F03A9F4"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:layout_marginBottom="16dp"
+        android:gravity="center"
+        android:text="Angel Frausto Robles"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <EditText
+            android:id="@+id/xetcel"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:hint="...ingresar número..."
+            android:inputType="phone" />
+
+        <ImageButton
+            android:id="@+id/xibcel"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:background="#7CFFEB3B"
+            android:contentDescription="Llamar"
+            android:src="@drawable/phone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp">
+
+        <EditText
+            android:id="@+id/xetweb"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:hint="...buscar..."
+            android:inputType="text" />
+
+        <ImageButton
+            android:id="@+id/xibweb"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:background="#7CFFEB3B"
+            android:contentDescription="Buscar"
+            android:src="@drawable/eye" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="...Acceder a mi agenda desde aquí..." />
+
+    <ImageButton
+        android:id="@+id/xibcam"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#3CDC3993"
+        android:contentDescription="Cámara"
+        android:src="@drawable/camera" />
+</LinearLayout>

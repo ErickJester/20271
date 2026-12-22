@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/tarjeta" />
+            <corners android:radius="14dp" />
+            <stroke
+                android:width="2dp"
+                android:color="#3A4072" />
+        </shape>
+    </item>
+    <item
+        android:width="6dp"
+        android:height="6dp"
+        android:gravity="top|left"
+        android:left="8dp"
+        android:top="8dp">
+        <shape android:shape="oval">
+            <solid android:color="#6B72A8" />
+        </shape>
+    </item>
+    <item
+        android:width="6dp"
+        android:height="6dp"
+        android:gravity="top|right"
+        android:right="8dp"
+        android:top="8dp">
+        <shape android:shape="oval">
+            <solid android:color="#6B72A8" />
+        </shape>
+    </item>
+    <item
+        android:width="6dp"
+        android:height="6dp"
+        android:bottom="8dp"
+        android:gravity="bottom|left"
+        android:left="8dp">
+        <shape android:shape="oval">
+            <solid android:color="#6B72A8" />
+        </shape>
+    </item>
+    <item
+        android:width="6dp"
+        android:height="6dp"
+        android:bottom="8dp"
+        android:gravity="bottom|right"
+        android:right="8dp">
+        <shape android:shape="oval">
+            <solid android:color="#6B72A8" />
+        </shape>
+    </item>
+</layer-list>

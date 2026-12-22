@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="@drawable/fondo_tarjeta"
+            android:clipToOutline="true">
+
+            <com.example.myproyecto.HangarView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/tvBienvenida"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:background="@drawable/franja_hud"
+                android:fontFamily="monospace"
+                android:paddingLeft="14dp"
+                android:paddingTop="30dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="10dp"
+                android:textColor="@color/turquesa"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <LinearLayout style="@style/Panel">
+
+            <TextView
+                style="@style/Seccion"
+                android:text="Torre de control" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.example.myproyecto.RadarView
+                    android:id="@+id/radar"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvEstado"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/btnConectar"
+                        style="@style/BotonSecundario"
+                        android:text="Conectar ESP32" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Panel">
+
+            <TextView
+                style="@style/Seccion"
+                android:text="Plan de vuelo" />
+
+            <Spinner
+                android:id="@+id/spPrograma"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <com.example.myproyecto.PlanVueloView
+                android:id="@+id/planVuelo"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                style="@style/Etiqueta"
+                android:text="Tiempo de vuelo" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical">
+
+                <EditText
+                    android:id="@+id/etDuracion"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/campo"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:inputType="number"
+                    android:textColor="@color/turquesa"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spUnidad"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Panel">
+
+            <TextView
+                style="@style/Seccion"
+                android:text="Tablero de instrumentos" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.example.myproyecto.InstrumentoView
+                    android:id="@+id/sbBrillo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:contentDescription="LUCES LED"
+                    android:max="100" />
+
+                <com.example.myproyecto.InstrumentoView
+                    android:id="@+id/sbVolumen"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:contentDescription="VOL. RUIDO"
+                    android:max="100" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.example.myproyecto.InstrumentoView
+                    android:id="@+id/sbTono"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:contentDescription="TONO"
+                    android:max="100" />
+
+                <com.example.myproyecto.InstrumentoView
+                    android:id="@+id/sbMusica"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:contentDescription="MÚSICA"
+                    android:max="100"
+                    android:progress="50" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Etiqueta"
+                android:gravity="center"
+                android:text="Toca el reloj o desliza para mover la aguja" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Panel">
+
+            <TextView
+                style="@style/Seccion"
+                android:text="Radio de cabina" />
+
+            <Spinner
+                android:id="@+id/spSonido"
+                android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <TextView
+                style="@style/Etiqueta"
+                android:text="Mi música" />
+
+            <TextView
+                android:id="@+id/tvMusica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/btnMusica"
+                    style="@style/BotonSecundario"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Elegir música" />
+
+                <Button
+                    android:id="@+id/btnQuitarMusica"
+                    style="@style/BotonSecundario"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="Quitar" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/swGrafica"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="10dp"
+                android:checked="true"
+                android:text="Mostrar gráfica de vuelo"
+                android:textOff="No"
+                android:textOn="Sí"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <com.example.myproyecto.BotonDespegue
+            android:id="@+id/btnIniciar"
+            android:layout_width="match_parent"
+            android:layout_height="66dp"
+            android:layout_marginTop="18dp"
+            android:background="@null"
+            android:fontFamily="monospace"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:stateListAnimator="@null"
+            android:text="Iniciar misión"
+            android:textColor="@color/ambar"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</ScrollView>

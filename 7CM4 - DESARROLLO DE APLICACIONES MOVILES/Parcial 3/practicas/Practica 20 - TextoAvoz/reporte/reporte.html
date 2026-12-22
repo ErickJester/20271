@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conversión de texto a voz</title>
+<style>
+@page { size: letter; margin: 20mm 22mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; margin: 0; color: #000; }
+h1 { font-size: 16pt; margin: 14px 0 8px; }
+h2 { font-size: 13pt; margin: 12px 0 6px; }
+h1, h2 { break-after: avoid; }
+.portada { text-align: center; break-after: page; font-size: 12.5pt; }
+.logos { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 60px; }
+.logos img:first-child { height: 120px; }
+.logos img:last-child { height: 92px; }
+.esc { font-size: 15.5pt; font-weight: bold; margin: 8px 0; }
+.tema { font-size: 15.5pt; font-weight: bold; margin: 50px 0; }
+.portada p { margin: 14px 0; }
+.rejilla { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+figure { margin: 6px 0; width: 30%; text-align: center; break-inside: avoid; }
+figure img { width: 80%; border: 1px solid #999; }
+figcaption { font-style: italic; font-size: 9pt; }
+</style>
+</head>
+<body>
+<div class="portada">
+<div class="logos"><img src="logo-000.png" alt="IPN"><img src="logo-001.png" alt="ESCOM"></div>
+<div class="esc">INSTITUTO POLITÉCNICO NACIONAL</div>
+<div class="esc">ESCUELA SUPERIOR DE CÓMPUTO (ESCOM)</div>
+<p>Asignatura: Desarrollo de Aplicaciones Móviles Nativas</p>
+<p>Grupo: 7CM4</p>
+<p>Profesor: Dr. Alejandro S. Cifuentes A.</p>
+<div class="tema">Conversión de texto a voz</div>
+<p>Alumno: Angel Frausto Robles</p>
+<p>Fecha: 4 de diciembre de 2026</p>
+</div>
+<h1>1. Introducción</h1>
+<p>Android incluye el motor TextToSpeech, que lee en voz alta un texto en distintos idiomas si el teléfono tiene instaladas las voces. En esta práctica se usa en Java y en Compose, se agrega un traductor y se guarda la voz generada en un archivo de audio.</p>
+<p>Objetivos:</p>
+<ul>
+<li>Convertir texto a voz en Java y en Jetpack Compose.</li>
+<li>Escuchar texto en inglés, francés, alemán, italiano y español.</li>
+<li>Traducir entre idiomas y escuchar la traducción.</li>
+<li>Grabar la voz sintetizada en un archivo.</li>
+</ul>
+<h1>2. Desarrollo</h1>
+<h2>2.1 Menú de la aplicación</h2>
+<p>El menú reúne los dos ejemplos y los dos ejercicios.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/01_menu.png" alt=""><figcaption>Figura 1. Menú principal.</figcaption></figure>
+</div>
+<h2>2.2 Ejemplo en Java y XML</h2>
+<p>Se escribe el texto y se elige Inglés o Español. Antes de hablar se revisa que el idioma esté disponible.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/02_java.png" alt=""><figcaption>Figura 2. Ejemplo en Java.</figcaption></figure>
+</div>
+<h2>2.3 Ejemplo en Compose</h2>
+<p>Los botones se activan cuando hay texto. Guardar audio usa synthesizeToFile y copia el archivo WAV a la carpeta Music/TextoAvoz. El archivo generado se entrega junto con este reporte.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/03_compose_inicio.png" alt=""><figcaption>Figura 3. Pantalla inicial.</figcaption></figure>
+<figure><img src="../screenshots/04_compose_texto.png" alt=""><figcaption>Figura 4. Texto capturado.</figcaption></figure>
+</div>
+<h2>2.4 Ejercicio 1: cinco idiomas</h2>
+<p>Cada botón cambia el idioma del motor antes de leer el texto.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/06_idiomas.png" alt=""><figcaption>Figura 5. Cinco idiomas.</figcaption></figure>
+</div>
+<h2>2.5 Ejercicio 2: traductor</h2>
+<p>La traducción usa ML Kit entre español, inglés y francés. La primera vez descarga el idioma, por lo que necesita internet. La traducción se puede escuchar y guardar.</p>
+<div class="rejilla">
+<figure><img src="../screenshots/07_traductor_texto.png" alt=""><figcaption>Figura 6. Texto a traducir.</figcaption></figure>
+<figure><img src="../screenshots/08_traductor_resultado.png" alt=""><figcaption>Figura 7. Traducción obtenida.</figcaption></figure>
+</div>
+
+<h1>3. Conclusiones</h1>
+<p>El motor de voz tarda en iniciar y no todos los idiomas están en todos los teléfonos, así que conviene revisar el resultado de setLanguage antes de hablar.</p>
+<p>Separar la voz en una sola clase permitió usarla en tres pantallas sin repetir código. El traductor mostró que se pueden combinar dos servicios: primero se traduce y luego se sintetiza.</p>
+<h1>4. Bibliografía</h1>
+<ul>
+<li>Cifuentes, A. Conversión de texto a voz. Guía de la práctica, Desarrollo de Aplicaciones Móviles Nativas, ESCOM-IPN.</li>
+<li>Android Developers. Documentación para desarrolladores. https://developer.android.com/</li>
+<li>Android Developers. Jetpack Compose. https://developer.android.com/compose</li>
+</ul>
+</body>
+</html>

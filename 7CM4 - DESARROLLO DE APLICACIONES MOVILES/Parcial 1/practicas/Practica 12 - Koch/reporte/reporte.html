@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Práctica 12 - Curva de Koch</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .caratula {
+    height: 225mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    page-break-after: always;
+  }
+  .caratula .escudo { font-size: 15px; letter-spacing: .04em; color: #444; margin-bottom: 4px; }
+  .caratula h1 { font-size: 22px; margin: 2px 0 0; font-weight: 700; }
+  .caratula h2 { font-size: 15px; font-weight: 500; color: #333; margin: 4px 0 40px; }
+  .caratula .tema-box {
+    border: 1.5px solid #333; border-radius: 8px; padding: 22px 30px; max-width: 480px; margin-bottom: 40px;
+  }
+  .caratula .tema-box .etiqueta { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin-bottom: 6px; }
+  .caratula .tema-box .tema { font-size: 16px; font-weight: 600; }
+  .caratula table { border-collapse: collapse; font-size: 13px; }
+  .caratula td { padding: 4px 12px; text-align: left; }
+  .caratula td.k { color: #555; text-align: right; font-weight: 600; }
+
+  section { margin-bottom: 22px; }
+  h2.sec {
+    font-size: 15px; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 2px solid #333; padding-bottom: 4px; margin: 0 0 12px;
+  }
+  h3 { font-size: 13.5px; margin: 16px 0 6px; }
+  h4 { font-size: 12.5px; margin: 10px 0 4px; }
+  h2.sec, h3, h4 { break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  code.inline { background: #eee; padding: 1px 4px; border-radius: 3px; }
+
+  .figura-sola { text-align: center; margin: 10px 0; }
+  .figura-sola figure { margin: 0; }
+  .figura-sola img { width: 44%; border: 1px solid #999; border-radius: 6px; }
+  .figura-sola figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .par, .rejilla { display: flex; gap: 14px; justify-content: center; margin: 10px 0; page-break-inside: avoid; }
+  .par figure { margin: 0; text-align: center; width: 36%; }
+  .rejilla figure { margin: 0; text-align: center; width: 26%; }
+  .par img, .rejilla img { width: 100%; border: 1px solid #999; border-radius: 6px; }
+  .par figcaption, .rejilla figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .caso { page-break-inside: avoid; margin-bottom: 16px; border-top: 1px solid #ddd; padding-top: 10px; }
+  .caso h4 { margin-top: 0; }
+
+  .biblio li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="caratula">
+  <div class="escudo">INSTITUTO POLITÉCNICO NACIONAL</div>
+  <h1>Escuela Superior de Cómputo (ESCOM / UPIIZ)</h1>
+  <h2>Ingeniería en Sistemas Computacionales</h2>
+
+  <div class="tema-box">
+    <div class="etiqueta">Tema</div>
+    <div class="tema">Copo de Koch con recursividad en Android</div>
+  </div>
+
+  <table>
+    <tr><td class="k">Asignatura:</td><td>Desarrollo de Aplicaciones Móviles Nativas</td></tr>
+    <tr><td class="k">Práctica:</td><td>Práctica 12</td></tr>
+    <tr><td class="k">Alumno:</td><td>Angel Frausto Robles</td></tr>
+    <tr><td class="k">Grupo:</td><td>7CM4</td></tr>
+    <tr><td class="k">Fecha:</td><td>9 de octubre de 2026</td></tr>
+  </table>
+</div>
+
+<section>
+  <h2 class="sec">Introducción</h2>
+  <p>
+    La curva de Koch es un fractal que se construye con recursividad. Se parte de un segmento, se divide en
+    tres partes iguales y la parte central se sustituye por dos segmentos que forman un pico triangular. Al
+    repetir la regla sobre cada segmento nuevo, la línea gana detalle en cada iteración. Si se aplica a los tres
+    lados de un triángulo equilátero, el resultado es el copo de Koch.
+  </p>
+  <p>
+    El profesor proporcionó un programa de escritorio en Java (<code class="inline">K.java</code>, con Swing) que
+    dibuja esta figura. En esta práctica se diseñó una aplicación móvil que pide los datos de la figura y la
+    dibuja invocando una clase basada en ese programa.
+  </p>
+  <p>Objetivos:</p>
+  <ul>
+    <li>Solicitar el número de iteraciones (de 1 a 6) y el color de la figura.</li>
+    <li>Adaptar la clase <code class="inline">K</code> de Swing a Android, conservando el algoritmo recursivo.</li>
+    <li>Mostrar el copo de Koch con los valores elegidos.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec">Desarrollo</h2>
+
+  <h3>Estructura de la aplicación</h3>
+  <p>
+    Un proyecto Java con dos actividades que extienden <code class="inline">android.app.Activity</code> y una
+    vista propia:
+  </p>
+  <ul>
+    <li><code class="inline">MainActivity</code>: muestra el formulario, con un <code class="inline">EditText</code> numérico para las iteraciones, un <code class="inline">Spinner</code> con seis colores y el botón "Dibujar". Valida que el número esté entre 1 y 6; si no, muestra un <code class="inline">Toast</code>.</li>
+    <li><code class="inline">KochActivity</code>: recibe los datos mediante un <code class="inline">Intent</code> (<code class="inline">putExtra</code>) y crea la vista de la figura.</li>
+    <li><code class="inline">K</code>: la vista que dibuja el copo. Es la adaptación de <code class="inline">K.java</code>.</li>
+  </ul>
+  <p>
+    Cada pantalla muestra mi nombre como encabezado para identificar las capturas.
+  </p>
+
+  <h3>Adaptación de K.java a Android</h3>
+  <p>
+    El algoritmo recursivo del método <code class="inline">dK</code> se conservó sin cambios. Lo que se adaptó es la
+    parte gráfica, porque Swing no existe en Android:
+  </p>
+  <ul>
+    <li><code class="inline">JPanel</code> y <code class="inline">Graphics</code> pasan a <code class="inline">View</code>, <code class="inline">Canvas</code> y <code class="inline">Paint</code>, y <code class="inline">paintComponent</code> pasa a <code class="inline">onDraw</code>.</li>
+    <li>El clic del mouse, que subía un nivel cada vez, se sustituye por los datos del formulario.</li>
+    <li>El color, que era siempre negro, se recibe como parámetro.</li>
+    <li>El programa original llamaba a un método <code class="inline">drawKoch</code> que no existe, y se corrigió por <code class="inline">dK</code>.</li>
+    <li>Ya no hace falta el método <code class="inline">main</code>: la figura la abre <code class="inline">KochActivity</code>.</li>
+  </ul>
+
+  <h3>Cómo funciona el método recursivo</h3>
+  <p>
+    <code class="inline">dK(len, n)</code> dibuja un lado de longitud <code class="inline">len</code> con
+    <code class="inline">n</code> niveles de detalle, y la dirección actual se guarda en la variable
+    <code class="inline">dir</code>. Si <code class="inline">n</code> es cero, dibuja una línea recta. En otro caso,
+    divide el lado entre 3 y se llama a sí mismo cuatro veces, con giros de +60°, -120° y +60° entre cada llamada.
+    Esos giros forman el pico triangular. Por eso, con <code class="inline">n</code> iteraciones cada lado se compone
+    de 4<sup>n</sup> segmentos. En <code class="inline">onDraw</code> se llama tres veces a <code class="inline">dK</code>,
+    restando 120° a la dirección entre cada llamada, para dibujar los tres lados del triángulo.
+  </p>
+
+  <h3>Captura de datos</h3>
+  <div class="rejilla">
+    <figure><img src="../screenshots/01_inicio.png" alt="Pantalla inicial"><figcaption>Fig. 1. Pantalla inicial de la aplicación.</figcaption></figure>
+    <figure><img src="../screenshots/02_validacion.png" alt="Validación"><figcaption>Fig. 2. Validación: el campo está vacío y se pide un número de 1 a 6.</figcaption></figure>
+    <figure><img src="../screenshots/03_selector_color.png" alt="Selector de color"><figcaption>Fig. 3. Selector con los seis colores disponibles.</figcaption></figure>
+  </div>
+  <div class="par">
+    <figure><img src="../screenshots/04_formulario_lleno.png" alt="Formulario lleno"><figcaption>Fig. 4. Formulario con 4 iteraciones y color verde.</figcaption></figure>
+  </div>
+
+  <h3>La figura con 1 a 6 iteraciones</h3>
+  <p>
+    Se probaron las seis iteraciones, cada una con un color distinto. Con una iteración se obtiene una estrella de seis
+    puntas. En cada iteración los lados ganan picos más pequeños.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/05_iteracion_1_negro.png" alt="1 iteración"><figcaption>Fig. 5. 1 iteración, color negro.</figcaption></figure>
+    <figure><img src="../screenshots/06_iteracion_2_rojo.png" alt="2 iteraciones"><figcaption>Fig. 6. 2 iteraciones, color rojo.</figcaption></figure>
+    <figure><img src="../screenshots/07_iteracion_3_azul.png" alt="3 iteraciones"><figcaption>Fig. 7. 3 iteraciones, color azul.</figcaption></figure>
+  </div>
+  <div class="rejilla">
+    <figure><img src="../screenshots/08_iteracion_4_verde.png" alt="4 iteraciones"><figcaption>Fig. 8. 4 iteraciones, color verde.</figcaption></figure>
+    <figure><img src="../screenshots/09_iteracion_5_naranja.png" alt="5 iteraciones"><figcaption>Fig. 9. 5 iteraciones, color naranja.</figcaption></figure>
+    <figure><img src="../screenshots/10_iteracion_6_morado.png" alt="6 iteraciones"><figcaption>Fig. 10. 6 iteraciones, color morado.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">Conclusiones</h2>
+  <p>
+    En esta práctica vi cómo una regla muy corta, repetida sobre sí misma, produce una figura compleja. El método
+    <code class="inline">dK</code> son pocas líneas, y aun así con seis iteraciones dibuja miles de segmentos por lado.
+    Entendí que lo importante en la recursividad es el caso base (cuando <code class="inline">n</code> llega a cero se
+    dibuja una línea) y que cada llamada trabaja con un problema más pequeño, que aquí es un lado de un tercio de longitud.
+  </p>
+  <p>
+    Adaptar el programa de Swing a Android me mostró que la lógica y la interfaz se pueden separar. El algoritmo no cambió,
+    y solo tuve que sustituir <code class="inline">JPanel</code> y <code class="inline">Graphics</code> por
+    <code class="inline">View</code>, <code class="inline">Canvas</code> y <code class="inline">Paint</code>. También aprendí a
+    pasar datos entre dos pantallas con un <code class="inline">Intent</code>, lo que me permitió pedir el número de
+    iteraciones y el color antes de dibujar. Además, el programa original no compilaba por llamar a un método que no
+    existe (<code class="inline">drawKoch</code>), y tuve que encontrar ese error y corregirlo por <code class="inline">dK</code>.
+  </p>
+  <p>
+    El límite de seis iteraciones tiene sentido: cada iteración multiplica por cuatro los segmentos, y a partir de cierto
+    nivel el detalle ya no se distingue en una pantalla de teléfono. Con esto cumplí el objetivo de la práctica: una
+    aplicación que pide los datos, los valida y dibuja el copo de Koch con el color elegido.
+  </p>
+</section>
+
+<section>
+  <h2 class="sec">Bibliografía</h2>
+  <ul class="biblio">
+    <li>Cifuentes A., Alejandro S. <em>K.java</em>. Material de la asignatura Desarrollo de Aplicaciones Móviles Nativas, IPN-ESCOM/UPIIZ.</li>
+    <li>Android Developers. <em>Canvas</em>. <code class="inline">developer.android.com/reference/android/graphics/Canvas</code></li>
+    <li>Android Developers. <em>Intent</em>. <code class="inline">developer.android.com/reference/android/content/Intent</code></li>
+  </ul>
+</section>
+
+</body>
+</html>

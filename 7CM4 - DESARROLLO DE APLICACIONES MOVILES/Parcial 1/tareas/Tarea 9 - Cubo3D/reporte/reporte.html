@@ -1,0 +1,224 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarea 9 - Figuras 3D</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .caratula {
+    height: 225mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    page-break-after: always;
+  }
+  .caratula .escudo { font-size: 15px; letter-spacing: .04em; color: #444; margin-bottom: 4px; }
+  .caratula h1 { font-size: 22px; margin: 2px 0 0; font-weight: 700; }
+  .caratula h2 { font-size: 15px; font-weight: 500; color: #333; margin: 4px 0 40px; }
+  .caratula .tema-box {
+    border: 1.5px solid #333; border-radius: 8px; padding: 22px 30px; max-width: 480px; margin-bottom: 40px;
+  }
+  .caratula .tema-box .etiqueta { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin-bottom: 6px; }
+  .caratula .tema-box .tema { font-size: 16px; font-weight: 600; }
+  .caratula table { border-collapse: collapse; font-size: 13px; }
+  .caratula td { padding: 4px 12px; text-align: left; }
+  .caratula td.k { color: #555; text-align: right; font-weight: 600; }
+
+  section { margin-bottom: 22px; }
+  h2.sec {
+    font-size: 15px; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 2px solid #333; padding-bottom: 4px; margin: 0 0 12px;
+  }
+  h3 { font-size: 13.5px; margin: 16px 0 6px; }
+  h4 { font-size: 12.5px; margin: 10px 0 4px; }
+  h2.sec, h3, h4 { break-after: avoid; }
+  p { margin: 0 0 8px; text-align: justify; }
+  ul, ol { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  code.inline { background: #eee; padding: 1px 4px; border-radius: 3px; }
+
+  .figura-sola { text-align: center; margin: 10px 0; }
+  .figura-sola figure { margin: 0; }
+  .figura-sola img { width: 44%; border: 1px solid #999; border-radius: 6px; }
+  .figura-sola figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .par, .rejilla { display: flex; gap: 14px; justify-content: center; margin: 10px 0; page-break-inside: avoid; }
+  .par figure { margin: 0; text-align: center; width: 36%; }
+  .rejilla figure { margin: 0; text-align: center; width: 23%; }
+  .par img, .rejilla img { width: 100%; border: 1px solid #999; border-radius: 6px; }
+  .par figcaption, .rejilla figcaption { font-size: 10.5px; color: #444; margin-top: 5px; }
+
+  .caso { page-break-inside: avoid; margin-bottom: 16px; border-top: 1px solid #ddd; padding-top: 10px; }
+  .caso h4 { margin-top: 0; }
+
+  .biblio li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="caratula">
+  <div class="escudo">INSTITUTO POLITÉCNICO NACIONAL</div>
+  <h1>Escuela Superior de Cómputo (ESCOM / UPIIZ)</h1>
+  <h2>Ingeniería en Sistemas Computacionales</h2>
+
+  <div class="tema-box">
+    <div class="etiqueta">Tema</div>
+    <div class="tema">Dibujo en 3D en móviles: cubo, pirámide, cono y esfera</div>
+  </div>
+
+  <table>
+    <tr><td class="k">Asignatura:</td><td>Desarrollo de Aplicaciones Móviles Nativas</td></tr>
+    <tr><td class="k">Tarea:</td><td>Tarea 9</td></tr>
+    <tr><td class="k">Alumno:</td><td>Angel Frausto Robles</td></tr>
+    <tr><td class="k">Grupo:</td><td>7CM4</td></tr>
+    <tr><td class="k">Fecha:</td><td>9 de octubre de 2026</td></tr>
+  </table>
+</div>
+
+<section>
+  <h2 class="sec">Introducción</h2>
+  <p>
+    Mostrar un objeto tridimensional en una pantalla plana exige proyectarlo: a cada vértice del objeto, que tiene tres
+    coordenadas (x, y, z), se le calcula un punto de la pantalla con dos coordenadas. Después, los puntos se unen con líneas
+    y se obtiene un dibujo de alambre (<em>wireframe</em>). El profesor proporcionó un programa de escritorio en Java
+    (<code class="inline">CuboGira</code>, con AWT) que dibuja un cubo en 3D y permite moverlo con el cursor del mouse.
+  </p>
+  <p>Objetivos:</p>
+  <ul>
+    <li>Convertir la aplicación de escritorio en una aplicación móvil de Android en Java (Ejercicio 1).</li>
+    <li>Convertir la aplicación móvil en una aplicación Kotlin (Ejercicio 2).</li>
+    <li>A partir de la versión Java, mostrar el cubo convertido en pirámide, cono y esfera (Ejercicio 3).</li>
+    <li>Convertir esas tres figuras a Kotlin (Ejercicio 4).</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec">Desarrollo</h2>
+
+  <h3>Estructura de la aplicación</h3>
+  <p>
+    Un solo proyecto con un menú de ocho botones, uno por cada ejercicio y figura. Cada botón abre una pantalla que dibuja
+    la figura. Cada pantalla muestra mi nombre como encabezado para identificar las capturas.
+  </p>
+  <ul>
+    <li><code class="inline">MainActivity</code>: el menú. Usa la plantilla "Empty Views Activity" de Android Studio.</li>
+    <li><code class="inline">FiguraActivity</code>, <code class="inline">Perspectiva</code> y <code class="inline">Obj</code>: versión en Java (Ejercicios 1 y 3).</li>
+    <li><code class="inline">FiguraActivityKt</code>, <code class="inline">PerspectivaKt</code> y <code class="inline">ObjKt</code>: versión en Kotlin (Ejercicios 2 y 4).</li>
+  </ul>
+  <div class="par">
+    <figure><img src="../screenshots/00_menu.png" alt="Menú"><figcaption>Fig. 1. Menú con los ocho ejercicios.</figcaption></figure>
+  </div>
+
+  <h3>Cómo funciona el programa</h3>
+  <p>
+    La clase <code class="inline">Obj</code> guarda los vértices del objeto (<code class="inline">w</code>), las aristas (los
+    pares de vértices que se unen) y los parámetros de la vista: <code class="inline">theta</code> y
+    <code class="inline">phi</code>, que son los ángulos desde donde se mira el objeto, y <code class="inline">rho</code>, la
+    distancia al observador. Con ellos, <code class="inline">initPersp</code> calcula los elementos de la matriz de vista y
+    <code class="inline">eyeAndScreen</code> transforma cada vértice a coordenadas del ojo (x, y, z) y lo proyecta a la
+    pantalla con (-d·x/z, -d·y/z), donde <code class="inline">d</code> es un factor de escala.
+  </p>
+  <p>
+    La clase <code class="inline">Perspectiva</code> dibuja. En <code class="inline">onDraw</code> pinta el fondo amarillo, calcula
+    la proyección y traza una línea por cada arista. Para mover la figura, el programa de escritorio usaba
+    <code class="inline">mouseDragged</code>. En Android se usa <code class="inline">onTouchEvent</code>: al arrastrar el dedo, los
+    ángulos y la distancia se recalculan con la posición del toque y la vista se redibuja con
+    <code class="inline">invalidate</code>.
+  </p>
+
+  <h3>Ejercicio 1. Aplicación Android en Java</h3>
+  <p>
+    Se adaptaron las clases del programa de escritorio. La ventana <code class="inline">Frame</code> y el
+    <code class="inline">Canvas</code> de AWT se sustituyeron por una actividad y una <code class="inline">View</code>;
+    <code class="inline">Graphics</code> y <code class="inline">drawLine</code> por <code class="inline">Canvas</code>,
+    <code class="inline">Paint</code> y <code class="inline">drawLine</code>; y el cursor del mouse por el dedo.
+    El algoritmo de proyección no cambió.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/01_ej1_cubo_java.png" alt="Cubo Java"><figcaption>Fig. 2. Cubo en Java, vista inicial.</figcaption></figure>
+    <figure><img src="../screenshots/01_ej1_cubo_java_movido.png" alt="Cubo Java movido"><figcaption>Fig. 3. Cubo en Java movido con el dedo.</figcaption></figure>
+  </div>
+
+  <h3>Ejercicio 2. Aplicación en Kotlin</h3>
+  <p>
+    Se reescribieron las tres clases en Kotlin. Los vértices son objetos <code class="inline">Punto3D</code> y las proyecciones
+    <code class="inline">Punto2D</code> (con otros nombres que en Java, porque en un mismo paquete no pueden repetirse), y las
+    aristas son una lista de pares. El resultado es idéntico al de la versión en Java, con la misma proyección y la misma
+    respuesta al dedo.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/02_ej2_cubo_kotlin.png" alt="Cubo Kotlin"><figcaption>Fig. 4. Cubo en Kotlin, vista inicial.</figcaption></figure>
+    <figure><img src="../screenshots/02_ej2_cubo_kotlin_movido.png" alt="Cubo Kotlin movido"><figcaption>Fig. 5. Cubo en Kotlin movido con el dedo.</figcaption></figure>
+  </div>
+
+  <h3>Ejercicio 3. Pirámide, cono y esfera en Java</h3>
+  <p>
+    El código del programa original indica que se cambien las coordenadas de los vértices para construir otras figuras.
+    Como el cubo tiene 8 vértices y 12 aristas fijas, se generalizó <code class="inline">Obj</code> para que cada figura
+    defina su lista de vértices y su lista de aristas. La vista y la proyección son las mismas.
+  </p>
+  <table style="border-collapse:collapse; margin: 6px 0 10px; font-size: 11.5px;">
+    <tr style="background:#eee"><th style="border:1px solid #999; padding:3px 8px; text-align:left">Figura</th><th style="border:1px solid #999; padding:3px 8px">Vértices</th><th style="border:1px solid #999; padding:3px 8px">Aristas</th><th style="border:1px solid #999; padding:3px 8px; text-align:left">Cómo se construye</th></tr>
+    <tr><td style="border:1px solid #999; padding:3px 8px">Cubo</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">8</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">12</td><td style="border:1px solid #999; padding:3px 8px">Vértices en (±1, ±1, ±1)</td></tr>
+    <tr><td style="border:1px solid #999; padding:3px 8px">Pirámide</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">5</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">8</td><td style="border:1px solid #999; padding:3px 8px">Base cuadrada en z = -1 y vértice en (0, 0, 1)</td></tr>
+    <tr><td style="border:1px solid #999; padding:3px 8px">Cono</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">25</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">48</td><td style="border:1px solid #999; padding:3px 8px">Círculo de 24 puntos en z = -1 y vértice en (0, 0, 1)</td></tr>
+    <tr><td style="border:1px solid #999; padding:3px 8px">Esfera</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">122</td><td style="border:1px solid #999; padding:3px 8px; text-align:center">192</td><td style="border:1px solid #999; padding:3px 8px">5 paralelos de 24 puntos, 12 meridianos y dos polos</td></tr>
+  </table>
+  <div class="rejilla">
+    <figure><img src="../screenshots/03_ej3_piramide_java.png" alt="Pirámide Java"><figcaption>Fig. 6. Pirámide en Java.</figcaption></figure>
+    <figure><img src="../screenshots/04_ej3_cono_java.png" alt="Cono Java"><figcaption>Fig. 7. Cono en Java.</figcaption></figure>
+    <figure><img src="../screenshots/05_ej3_esfera_java.png" alt="Esfera Java"><figcaption>Fig. 8. Esfera en Java.</figcaption></figure>
+  </div>
+
+  <h3>Ejercicio 4. Pirámide, cono y esfera en Kotlin</h3>
+  <p>
+    Las mismas tres figuras se construyeron en la versión Kotlin (<code class="inline">ObjKt</code>), con los mismos vértices
+    y aristas. Se llega al mismo dibujo que en Java.
+  </p>
+  <div class="rejilla">
+    <figure><img src="../screenshots/06_ej4_piramide_kotlin.png" alt="Pirámide Kotlin"><figcaption>Fig. 9. Pirámide en Kotlin.</figcaption></figure>
+    <figure><img src="../screenshots/07_ej4_cono_kotlin.png" alt="Cono Kotlin"><figcaption>Fig. 10. Cono en Kotlin.</figcaption></figure>
+    <figure><img src="../screenshots/08_ej4_esfera_kotlin.png" alt="Esfera Kotlin"><figcaption>Fig. 11. Esfera en Kotlin.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">Conclusiones</h2>
+  <p>
+    En esta tarea entendí que dibujar en 3D se reduce a calcular, para cada vértice, un punto de la pantalla, y unir esos
+    puntos con líneas. Lo difícil no es dibujar, sino la proyección, y esa parte no cambió al pasar de escritorio a Android:
+    solo hubo que sustituir las clases gráficas de AWT por <code class="inline">View</code>, <code class="inline">Canvas</code>
+    y <code class="inline">Paint</code>, y el mouse por el dedo.
+  </p>
+  <p>
+    Cambiar el cubo por la pirámide, el cono y la esfera me mostró que la figura depende solo de los datos: una lista de
+    vértices y una lista de aristas. Por eso generalicé <code class="inline">Obj</code> en lugar de copiarlo cuatro veces.
+    Al pasar todo a Kotlin vi que el código queda más corto, por ejemplo con <code class="inline">for (i in 0 until n)</code>
+    y con las listas, y que el resultado es el mismo. También noté que en Kotlin y Java dentro de un mismo paquete no se pueden
+    repetir nombres de clases, por lo que tuve que nombrar distinto las clases de punto.
+  </p>
+</section>
+
+<section>
+  <h2 class="sec">Bibliografía</h2>
+  <ul class="biblio">
+    <li>Cifuentes A., Alejandro S. <em>Dibujo en 3D en Móviles</em>. Material de la asignatura Desarrollo de Aplicaciones Móviles Nativas, IPN-ESCOM/UPIIZ.</li>
+    <li>Android Developers. <em>Canvas</em>. <code class="inline">developer.android.com/reference/android/graphics/Canvas</code></li>
+    <li>Kotlin. <em>Kotlin Docs</em>. <code class="inline">kotlinlang.org/docs/home.html</code></li>
+  </ul>
+</section>
+
+</body>
+</html>
