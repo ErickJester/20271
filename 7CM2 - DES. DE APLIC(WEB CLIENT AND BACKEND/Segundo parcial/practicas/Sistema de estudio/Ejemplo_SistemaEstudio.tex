@@ -1,0 +1,161 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{lmodern,xcolor,tabularx,booktabs,enumitem,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{azul}{HTML}{14365C}
+\definecolor{rojo}{HTML}{B3261E}
+\definecolor{verde}{HTML}{2E6B3F}
+\definecolor{gris}{HTML}{F2F4F7}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\olvido}[1]{\textcolor{rojo}{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+{\LARGE\bfseries\color{azul} Sistema personal de estudio basado en evidencia}\par
+{\large Tema: Spring Security}
+
+\section*{Parte 1. Diagnóstico y planificación}
+
+\subsection*{Calendario de repaso espaciado}
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Sesión} & \textbf{Fecha} & \textbf{Qué haré} \\
+\midrule
+Día 1 & 8 dic & Hoja en blanco, comparar con apuntes, crear las 4 tarjetas (40 min). \\
+Día 3 & 10 dic & Repasar las tarjetas sin mirar y escribir de memoria un \texttt{SecurityFilterChain} (30 min). \\
+Día 7 & 14 dic & Explicar en voz alta el recorrido de una petición y resolver casos de 401 contra 403 (30 min). \\
+Día 21 & 28 dic & Proteger una API pequeña desde cero y repetir la hoja en blanco para comparar (60 min). \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Plan de práctica intercalada}
+Subtemas: \textbf{A} autenticación, \textbf{B} autorización, \textbf{C} protección (contraseñas y CSRF).
+
+\begin{tabularx}{\textwidth}{lcY}
+\toprule
+\textbf{Día} & \textbf{Orden} & \textbf{Actividad} \\
+\midrule
+Lunes & A B C & Un concepto y una pregunta de cada uno. \\
+Martes & C A B & Configurar BCrypt, un usuario y una regla por rol. \\
+Miércoles & B C A & Casos: decidir si la respuesta es 200, 401 o 403. \\
+Jueves & A C B & Dibujar la cadena de filtros y ubicar cada subtema. \\
+Viernes & C B A & Corregir una configuración con errores. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Justificación:} si estudio un bloque entero de autorización, ya sé qué herramienta toca usar. Al mezclar, primero tengo que identificar si el problema es de identidad, de permisos o de protección, que es lo que pasa al depurar un error real. El orden cambia cada día para no memorizar la secuencia.
+
+\section*{Parte 2. Recuperación y explicación}
+
+\subsection*{Hoja en blanco}
+En negro, lo recordado; \olvido{en rojo, lo que faltó o estaba mal al comparar con los apuntes}.
+
+\fcolorbox{azul}{gris}{\parbox{0.95\textwidth}{\ttfamily\small
+Spring Security protege la aplicación con filtros que revisan cada petición antes de llegar al controlador.\par
+Autenticación = quién eres. Autorización = qué puedes hacer.\par
+Se configura con un bean SecurityFilterChain.\par
+El usuario se busca con UserDetailsService.\par
+\olvido{Quien coordina es el AuthenticationManager, que delega en un AuthenticationProvider.}\par
+Las contraseñas no se guardan en texto plano, se usa BCrypt.\par
+\olvido{BCrypt agrega una sal aleatoria, por eso la misma contraseña da hashes distintos.}\par
+Sin iniciar sesión da 401 y sin permiso da 403.\par
+\olvido{El usuario autenticado queda guardado en el SecurityContextHolder.}\par
+\olvido{CSRF viene activado por defecto y afecta a POST, PUT, PATCH y DELETE.}\par
+\olvido{Las reglas se evalúan en orden: la primera que coincide gana.}}}
+
+\textbf{Autoevaluación:} recordé 6 de 11 ideas. Domino la diferencia entre autenticación y autorización; mis huecos están en los componentes internos y en CSRF.
+
+\subsection*{Cinco preguntas elaborativas}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{¿Por qué es cierto que la seguridad se aplica antes del controlador?} Porque Spring Security funciona como filtros del contenedor web. Una petición rechazada nunca llega a mi código, así que no tengo que repetir la validación en cada método.
+\item \textbf{¿Por qué es cierto que un hash es mejor que cifrar la contraseña?} Porque el cifrado se puede revertir con la llave y el hash no. Para validar basta con comprobar que lo escrito produce un resultado que coincide.
+\item \textbf{¿Por qué es cierto que dos usuarios con la misma contraseña tienen hashes distintos?} Porque BCrypt genera una sal aleatoria para cada una y la guarda dentro del propio hash. Así no sirven las tablas precalculadas.
+\item \textbf{¿Por qué es cierto que CSRF importa con sesiones por cookie?} Porque el navegador envía la cookie automáticamente, aunque la petición la provoque otro sitio. El token CSRF exige un dato que ese sitio no conoce. Si la API recibe el token en el encabezado y no usa cookies, ese riesgo no aplica.
+\item \textbf{¿Por qué es cierto que el orden de las reglas cambia el resultado?} Porque se usa la primera que coincide. Una regla general al principio taparía a las específicas; por eso \texttt{anyRequest()} va al final.
+\end{enumerate}
+
+\section*{Parte 3. Representación y ejemplos}
+
+\subsection*{Infografía}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+ caja/.style={draw=azul,very thick,rounded corners=4pt,fill=gris,text width=2.5cm,minimum height=2.4cm,align=center},
+ err/.style={draw=rojo,thick,rounded corners,text=rojo,align=center},
+ f/.style={-{Stealth[length=3mm]},very thick,azul}]
+\node[caja] (p) {\tikz{\draw[thick] (0,0) rectangle (0.8,0.5); \draw[thick] (0,0)--(0.4,0.28)--(0.8,0);}\\[3pt]\textbf{Petición}\\el cliente pide algo};
+\node[caja,right=7mm of p] (a) {\tikz{\draw[thick] (0,0.35) circle (0.18); \draw[thick] (-0.32,-0.15) arc (180:0:0.32);}\\[3pt]\textbf{Autenticación}\\¿Quién eres?};
+\node[caja,right=7mm of a] (z) {\tikz{\draw[thick] (0,0) circle (0.2); \draw[thick] (0.2,0)--(0.85,0) (0.65,0)--(0.65,-0.2) (0.82,0)--(0.82,-0.2);}\\[3pt]\textbf{Autorización}\\¿Qué puedes hacer?};
+\node[caja,right=7mm of z] (c) {\tikz{\draw[thick,fill=verde!25] (0,0) rectangle (0.7,0.5); \draw[thick] (0.12,0.5) arc (180:0:0.23);}\\[3pt]\textbf{Controlador}\\respuesta 200};
+\draw[f] (p)--(a);
+\draw[f] (a)--(z);
+\draw[f] (z)--(c);
+\node[err,below=9mm of a] (e1) {401\\no sé quién eres};
+\node[err,below=9mm of z] (e2) {403\\no tienes permiso};
+\draw[f,rojo] (a)--(e1);
+\draw[f,rojo] (z)--(e2);
+\node[draw=verde,very thick,rounded corners,fill=verde!10,below=4mm of e1.south east,align=center] {BCrypt cuida las contraseñas \quad|\quad CSRF cuida la sesión};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Ejemplos concretos y contraejemplos}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm}YYY}
+\toprule
+Concepto & \textbf{Ejemplo 1} & \textbf{Ejemplo 2} & \textbf{Contraejemplo} \\
+\midrule
+Autenticación & Mostrar la credencial en la entrada de la escuela. & Desbloquear el celular con la huella. & Entrar a una plaza pública: nadie pregunta quién eres. \\
+\addlinespace
+Autorización & El boleto de zona general no da acceso a VIP. & Un alumno ve su calificación pero no puede cambiarla. & Una llave maestra que abre todo a cualquiera que la tenga. \\
+\addlinespace
+Hash de contraseñas & Una huella identifica a la persona sin permitir reconstruirla. & Un licuado permite comparar la receta, pero no recuperar la fruta. & Anotar el NIP tal cual en una libreta. \\
+\addlinespace
+Protección CSRF & El banco pide un código nuevo para confirmar una transferencia. & Un formato válido solo con el folio que entregó la ventanilla. & Aceptar cualquier carta con tu nombre sin verificar quién la envió. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Parte 4. Sistema Leitner}
+
+\subsection*{Tarjetas}
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{N.} & \textbf{Pregunta} & \textbf{Respuesta} \\
+\midrule
+T1 & ¿Qué diferencia hay entre autenticación y autorización? & La primera verifica identidad; la segunda, permisos. \\
+\addlinespace
+T2 & ¿Qué código se devuelve sin autenticación y cuál sin permiso? & 401 y 403. \\
+\addlinespace
+T3 & ¿Qué hace \texttt{UserDetailsService}? & Carga al usuario por su nombre; no compara la contraseña. \\
+\addlinespace
+T4 & ¿Qué prefijo agrega \texttt{hasRole("ADMIN")}? & Busca la autoridad \texttt{ROLE\_ADMIN}. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Reglas:} caja 1 se repasa diario, caja 2 cada dos días y caja 3 cada semana. Un acierto sube la tarjeta una caja; un fallo la regresa a la caja 1. Todas empiezan en la caja 1.
+
+\subsection*{Registro}
+\begin{tabularx}{\textwidth}{lYYY}
+\toprule
+\textbf{Tarjeta} & \textbf{Día 1} & \textbf{Día 2} & \textbf{Día 3} \\
+\midrule
+T1 & Acierto: 1 a 2 & No toca (caja 2) & Acierto: 2 a 3 \\
+T2 & Fallo: sigue en 1 & Acierto: 1 a 2 & Acierto: 2 a 3 \\
+T3 & Acierto: 1 a 2 & No toca (caja 2) & Fallo: 2 a 1 \\
+T4 & Fallo: sigue en 1 & Fallo: sigue en 1 & Acierto: 1 a 2 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Estado final:} caja 1: T3. Caja 2: T4. Caja 3: T1 y T2.
+
+\textbf{Notas:} en T2 había invertido los códigos. En T3 respondí que también comparaba la contraseña. En T4 olvidé el prefijo dos veces.
+
+\section*{Reflexión final}
+La técnica que más me costó fue la hoja en blanco. Antes de hacerla creía que dominaba el tema porque al releer mis apuntes todo me sonaba conocido. Al cerrarlos solo pude escribir un poco más de la mitad de las ideas, y casi nada de lo que ocurre por dentro de la autenticación. Fue incómodo ver los huecos, pero me dijo exactamente qué estudiar en lugar de volver a leer todo. También me di cuenta de que reconocer una palabra no es lo mismo que poder explicarla. La próxima vez la haré al inicio de cada tema y no un día antes del examen.
+
+\end{document}

@@ -1,0 +1,254 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\footnotesize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	tabsize=4,
+	columns=fixed,
+	showstringspaces=false,
+	keepspaces,
+	commentstyle=\color{Violet},
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM},
+	breaklines=true,
+	extendedchars=true,
+	inputencoding=utf8,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newcommand{\captura}[3]{%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{#1}
+	\caption{#2}
+	\label{#3}
+\end{figure}}
+
+\newcommand{\capturaopcional}[3]{%
+\IfFileExists{imagenes/#1}{\captura{#1}{#2}{#3}}{%
+\begin{figure}[H]
+	\centering
+	\fbox{\parbox{0.9\textwidth}{\centering\color{red}\textbf{PENDIENTE:} agregar la captura \texttt{\detokenize{#1}}}}
+	\caption{#2}
+	\label{#3}
+\end{figure}}}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries  \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\Large \color{colorIPN}{Web client and backend development frameworks}.\par}
+	\vspace{1.5cm}
+	{\Large  \color{colorESCOM}{Envío de Correos Electrónicos con Spring Boot y Gmail}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par}
+	\vspace{1.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno:}\par}
+	{\Large\itshape \color{colorIPN}{Vanesa Rodriguez Verdin Sandoval}\par}
+	{\Large\itshape \color{colorIPN}{Boleta: 2022630188}\par}
+	\vspace{0.6cm}
+	{\Large\itshape \color{colorIPN}{7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+\pagebreak
+
+\section{\color{colorIPN}{Introducción}}
+
+Casi toda aplicación necesita avisar algo por correo: confirmar un registro, entregar un comprobante o mandar un reporte. Resolverlo dentro de la propia aplicación evita depender de una persona que lo haga a mano y permite automatizar el envío cuando ocurre un evento.
+
+Este reporte documenta el desarrollo de una API REST con Spring Boot 4 que envía correos electrónicos con un archivo adjunto obligatorio, usando el servidor SMTP de Gmail. El proyecto se llama \texttt{GestionEscolar}. La API recibe el destinatario, el asunto, el cuerpo del mensaje y el archivo, y está documentada con Swagger (OpenAPI) para poder probarla desde el navegador.
+
+El documento cubre los conceptos necesarios, la configuración de la cuenta de Gmail y del proyecto, el código del servicio y del controlador, la documentación del API y las pruebas realizadas.
+
+\section{\color{colorIPN}{Conceptos}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3.6cm} | p{11.4cm}}\hline \hline
+		\textbf{Concepto} & \textbf{Definición} \\ \hline \hline
+		SMTP & Protocolo estándar para enviar correo entre aplicaciones y servidores \cite{rfc5321}. Gmail lo ofrece en \texttt{smtp.gmail.com}, puerto 587. \\ \hline
+		STARTTLS & Mecanismo que cifra una conexión SMTP que empezó sin cifrar. \\ \hline
+		Contraseña de aplicación & Clave de 16 caracteres que Google genera para que un programa use una cuenta con verificación en dos pasos sin conocer la contraseña normal \cite{googleapppass}. \\ \hline
+		\texttt{JavaMailSender} & Interfaz de Spring que envía correos; Spring Boot la configura con las propiedades \texttt{spring.mail.*} \cite{springmail}. \\ \hline
+		\texttt{SimpleMailMessage} & Correo de texto plano, sin adjuntos. \\ \hline
+		\texttt{MimeMessage} y \texttt{MimeMessageHelper} & Un mensaje MIME admite varias partes, como texto y archivos adjuntos. El helper facilita armarlo \cite{springmail}. \\ \hline
+		\texttt{multipart/form-data} & Formato de petición HTTP que permite mandar campos de texto y archivos juntos. \\ \hline
+		Variable de entorno & Valor definido fuera del código, útil para no escribir contraseñas en los archivos del proyecto. \\ \hline
+		OpenAPI y Swagger UI & Especificación que describe una API y la interfaz web que permite probarla \cite{openapi,springdoc}. \\ \hline
+		DTO & Objeto que solo transporta datos entre capas o hacia el cliente. \\ \hline \hline
+	\end{tabular}
+	\caption{Conceptos utilizados en la práctica}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Configuración de Gmail}}
+
+Gmail no permite que un programa inicie sesión con la contraseña normal de la cuenta, por lo que se generó una contraseña de aplicación \cite{googleapppass}. Los pasos fueron:
+
+\begin{enumerate}
+	\item Activar la verificación en dos pasos de la cuenta de Google.
+	\item Entrar a la sección de contraseñas de aplicaciones y crear una con el nombre \texttt{spring-correo}.
+	\item Copiar las 16 letras que muestra Google. Solo se ven una vez.
+\end{enumerate}
+
+La contraseña no se escribió en ningún archivo del proyecto. El usuario y la contraseña se leen de las variables de entorno \texttt{MAIL\_USER} y \texttt{MAIL\_PASSWORD} al arrancar la aplicación.
+
+\subsection{\color{colorESCOM}{Creación del proyecto}}
+
+El proyecto se creó con Spring Initializr usando Maven, Java 21 y Spring Boot 4.2.0. La Tabla \ref{tabla:dependencias} resume las dependencias.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{5.6cm} | p{9.4cm}}\hline \hline
+		\textbf{Dependencia} & \textbf{Para qué se usa} \\ \hline \hline
+		\texttt{spring-boot-starter-webmvc} & Recibir peticiones HTTP y definir el controlador. \\ \hline
+		\texttt{spring-boot-starter-mail} & \texttt{JavaMailSender} y la librería de correo. \\ \hline
+		\texttt{spring-boot-starter-validation} & Validar el destinatario, el asunto y el cuerpo. \\ \hline
+		\texttt{springdoc-openapi-starter-webmvc-ui} (3.2.1) & Generar la documentación y la interfaz de Swagger. \\ \hline
+		\texttt{lombok} & Reducir código repetitivo en el DTO. \\ \hline \hline
+	\end{tabular}
+	\caption{Dependencias del proyecto}
+	\label{tabla:dependencias}
+\end{table}
+
+\subsection{\color{colorESCOM}{Estructura del proyecto}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{5.6cm} | p{9.4cm}}\hline \hline
+		\textbf{Clase} & \textbf{Responsabilidad} \\ \hline \hline
+		\texttt{CorreoController} & Recibe la petición \texttt{multipart/form-data}, valida los datos y responde. \\ \hline
+		\texttt{CorreoService} y \texttt{CorreoServiceImpl} & Arman el mensaje con su adjunto y lo envían. \\ \hline
+		\texttt{RespuestaDTO} & Cuerpo JSON de las respuestas, con un campo \texttt{mensaje}. \\ \hline
+		\texttt{ManejadorExcepciones} & Convierte los errores en respuestas JSON con el código HTTP adecuado. \\ \hline
+		\texttt{OpenApiConfig} & Título y descripción que aparecen en Swagger. \\ \hline \hline
+	\end{tabular}
+	\caption{Clases del proyecto, todas bajo el paquete \texttt{com.ipn.mx.gestionescolar}}
+\end{table}
+
+\subsection{\color{colorESCOM}{Propiedades de la aplicación}}
+
+El Código \ref{cod:properties} configura el servidor SMTP de Gmail con STARTTLS y autenticación, el tamaño máximo de los archivos y Swagger. El usuario y la contraseña se toman del entorno.
+
+\lstinputlisting[caption={\texttt{application.properties}},label={cod:properties}]{codigo/application.properties}
+
+\subsection{\color{colorESCOM}{Servicio de envío}}
+
+El método \texttt{enviar} del Código \ref{cod:servicio} crea un \texttt{MimeMessage}, lo arma con \texttt{MimeMessageHelper} en modo multiparte (el segundo argumento \texttt{true}), agrega el archivo con \texttt{addAttachment} y lo envía con \texttt{JavaMailSender}. El remitente es la cuenta configurada, porque Gmail solo acepta enviar desde la cuenta que se autenticó. Si falta la configuración, el servicio lanza un error con un mensaje claro.
+
+\lstinputlisting[caption={\texttt{CorreoServiceImpl.java}},label={cod:servicio}]{codigo/CorreoServiceImpl.java}
+
+\subsection{\color{colorESCOM}{Controlador}}
+
+El endpoint \texttt{POST /api/email/send} del Código \ref{cod:controlador} recibe el destinatario, el asunto, el cuerpo y el archivo. Las anotaciones \texttt{@NotBlank} y \texttt{@Email} validan los textos, y el controlador rechaza un archivo vacío. Las anotaciones de OpenAPI (\texttt{@Operation}, \texttt{@Parameter} y \texttt{@ApiResponses}) describen los parámetros y los códigos de respuesta para Swagger.
+
+\lstinputlisting[caption={\texttt{CorreoController.java}},label={cod:controlador}]{codigo/CorreoController.java}
+
+\subsection{\color{colorESCOM}{Códigos de respuesta}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{c | p{12.4cm}}\hline \hline
+		\textbf{Código} & \textbf{Cuándo ocurre} \\ \hline \hline
+		200 & El correo se envió correctamente. \\ \hline
+		400 & Falta un dato obligatorio, el correo del destinatario no es válido o no se mandó el archivo adjunto. \\ \hline
+		413 & El archivo supera los 10 MB permitidos. \\ \hline
+		500 & Gmail rechazó las credenciales, falló el envío o falta configurar \texttt{MAIL\_USER} y \texttt{MAIL\_PASSWORD}. \\ \hline \hline
+	\end{tabular}
+	\caption{Respuestas del endpoint}
+\end{table}
+
+\subsection{\color{colorESCOM}{Arranque de la aplicación}}
+
+Antes de ejecutar se definen las variables de entorno en la terminal y se arranca con Maven. La contraseña real nunca se escribe en el reporte.
+
+\begin{lstlisting}[caption={Arranque con variables de entorno}]
+$env:MAIL_USER = "tu_correo@gmail.com"
+$env:MAIL_PASSWORD = "contrasena_de_aplicacion"
+.\mvnw spring-boot:run
+\end{lstlisting}
+
+\section{\color{colorIPN}{Resultados}}
+
+\subsection{\color{colorESCOM}{Documentación con Swagger}}
+
+Al arrancar, la interfaz de Swagger queda disponible en \texttt{http://localhost:8080/swagger-ui.html}. Muestra el título y la descripción definidos en \texttt{OpenApiConfig} y el único endpoint de la API (Figura \ref{fig:swagger}).
+
+\captura{01_swagger.jpg}{Interfaz de Swagger con el endpoint \texttt{POST /api/email/send}}{fig:swagger}
+
+Al expandir el endpoint se ven su descripción y los parámetros \texttt{destinatario}, \texttt{asunto} y \texttt{cuerpo}, todos obligatorios, con su ejemplo (Figura \ref{fig:parametros}).
+
+\captura{02_swagger_parametros.jpg}{Parámetros de entrada documentados}{fig:parametros}
+
+Más abajo aparece el cuerpo de la petición en formato \texttt{multipart/form-data}, con el campo \texttt{archivo} marcado como obligatorio y de tipo binario, y la lista de códigos de respuesta (Figura \ref{fig:archivo}).
+
+\captura{03_swagger_archivo.jpg}{Archivo adjunto en \texttt{multipart/form-data} y códigos de respuesta}{fig:archivo}
+
+\subsection{\color{colorESCOM}{Envío exitoso}}
+
+La petición se probó desde Swagger con el botón \texttt{Try it out}. Se llenaron el destinatario, el asunto y el cuerpo, y se eligió un archivo PDF como adjunto (Figura \ref{fig:campos}).
+
+\captura{04_swagger_campos.jpg}{Campos llenos y archivo adjunto seleccionado en Swagger}{fig:campos}
+
+Al ejecutar, Swagger muestra el comando \texttt{curl} equivalente y la dirección de la petición. El archivo viaja como parte de un formulario \texttt{multipart/form-data} (Figura \ref{fig:curl}).
+
+\captura{05_swagger_curl.jpg}{Petición generada por Swagger: \texttt{curl} y URL}{fig:curl}
+
+El servidor respondió con el código 200 y el mensaje \enquote{Correo enviado satisfactoriamente} (Figura \ref{fig:respuesta}).
+
+\captura{06_swagger_respuesta.jpg}{Respuesta del servidor: código 200}{fig:respuesta}
+
+\capturaopcional{07_terminal.png}{Aplicación en ejecución, sin errores de envío}{fig:terminal}
+
+\subsection{\color{colorESCOM}{Correo recibido}}
+
+La Figura \ref{fig:correo} muestra el mensaje recibido en la bandeja del destinatario, con su archivo adjunto.
+
+\capturaopcional{08_correo_recibido.png}{Correo recibido con el archivo adjunto}{fig:correo}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+Con Spring Boot el envío de correo se reduce a configurar las propiedades \texttt{spring.mail.*} y usar \texttt{JavaMailSender}. Lo que más trabajo da no es el código, sino la cuenta: Gmail exige verificación en dos pasos y una contraseña de aplicación, y esa contraseña no debe escribirse en el proyecto. Leerla de una variable de entorno resuelve las dos cosas.
+
+\texttt{SimpleMailMessage} no admite adjuntos; para agregarlos hay que usar \texttt{MimeMessage} con \texttt{MimeMessageHelper} en modo multiparte. También aprendí que separar el controlador, el servicio y el manejo de errores permite que cada pieza haga una sola cosa, y que documentar con Swagger sirve además como forma de probar la API sin herramientas externas.
+
+\section{\color{colorIPN}{Referencias bibliográficas}}
+\printbibliography[heading=none]
+
+\end{document}

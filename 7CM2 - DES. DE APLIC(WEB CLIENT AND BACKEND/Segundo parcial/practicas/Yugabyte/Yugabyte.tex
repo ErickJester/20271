@@ -1,0 +1,292 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\footnotesize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	tabsize=4,
+	columns=fixed,
+	showstringspaces=false,
+	keepspaces,
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM},
+	breaklines=true,
+	extendedchars=true,
+	inputencoding=utf8,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newcommand{\captura}[3]{%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{#1}
+	\caption{#2}
+	\label{#3}
+\end{figure}}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries  \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\Large \color{colorIPN}{Web client and backend development frameworks}.\par}
+	\vspace{1.5cm}
+	{\Large  \color{colorESCOM}{Creación de cuenta y base de datos en Yugabyte}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par}
+	\vspace{1.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno:}\par}
+	{\Large\itshape \color{colorIPN}{Angel Frausto Robles}\par}
+	{\Large\itshape \color{colorIPN}{Boleta: 2019630177}\par}
+	\vspace{0.6cm}
+	{\Large\itshape \color{colorIPN}{7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+\pagebreak
+
+\section{\color{colorIPN}{Introducción}}
+
+Una aplicación Spring Boot que usa JPA necesita un sistema gestor de bases de datos que guarde de forma persistente la información de sus entidades. Durante el desarrollo es común que ese gestor corra en la misma computadora del programador. En un escenario real, la base de datos vive en un servidor independiente al que la aplicación llega por red mediante una cadena JDBC, un usuario y una contraseña. Separarlos permite que varios clientes compartan los mismos datos, que la base se respalde y administre aparte y que la aplicación se despliegue en otro equipo sin mover la información.
+
+YugabyteDB es una base de datos distribuida cuya interfaz YSQL es compatible con PostgreSQL: usa su analizador de consultas y su protocolo de red, por lo que una aplicación se conecta con el mismo controlador JDBC y el mismo dialecto de Hibernate \cite{ysql}. Este reporte documenta el despliegue de YugabyteDB en un contenedor sobre un servidor virtual privado (VPS), la creación de la base \texttt{gestioneventos}, la carga de registros y la conexión del proyecto \texttt{ApiEventos2}, una API REST de eventos hecha con Spring Boot 4.
+
+El documento cubre la justificación del enfoque, los conceptos necesarios, el despliegue del servidor de base de datos, el modelo de datos y la carga de registros, la conexión del proyecto Spring y la verificación de cada paso con evidencia.
+
+\section{\color{colorIPN}{Justificación del enfoque}}
+\label{sec:justificacion}
+
+Las instrucciones de la actividad piden crear una cuenta en la plataforma de Yugabyte y una base de datos PostgreSQL para el proyecto. En este trabajo la base se desplegó con YugabyteDB en un contenedor sobre un VPS, de modo que se cubren los mismos puntos de la guía de cotejo por una vía equivalente:
+
+\begin{itemize}
+	\item \textbf{El mismo motor.} Es YugabyteDB, con su interfaz YSQL compatible con PostgreSQL \cite{ysql}. La base se crea con el mismo SQL, y Spring se conecta con el mismo controlador JDBC y el mismo dialecto de Hibernate.
+	\item \textbf{Una base remota.} Igual que con un servicio administrado, la base corre en un servidor distinto al equipo de desarrollo y se accede por red con usuario y contraseña.
+	\item \textbf{Mayor control.} Además de crear la base, se documentan la selección de recursos del servidor, la publicación de puertos, la persistencia con volúmenes, la autenticación y el acceso seguro por túnel SSH, tareas que un servicio administrado oculta.
+	\item \textbf{Sin límites de una capa gratuita.} La base queda disponible durante el semestre sin depender de cuotas ni de datos personales en un servicio de terceros.
+\end{itemize}
+
+La Tabla~\ref{tab:equivalencia} relaciona cada punto de la guía de cotejo con la sección donde se cubre.
+
+\begin{table}[H]
+	\centering
+	\small
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{|p{5.2cm}|p{7.4cm}|p{2.4cm}|}
+		\hline
+		\textbf{Punto de la guía de cotejo} & \textbf{Cómo se cubre en este reporte} & \textbf{Evidencia} \\ \hline
+		Creación de la cuenta en Yugabyte & Acceso al VPS y despliegue del servicio YugabyteDB en un contenedor & Figura~\ref{fig:contenedor} \\ \hline
+		Creación de la base de datos PostgreSQL & Base \texttt{gestioneventos} en el contenedor, mediante YSQL & Figura~\ref{fig:base} \\ \hline
+		Carga de registros (3 y 5) & 3 registros en \texttt{Evento} y 5 en \texttt{Rol} & Figura~\ref{fig:registros} \\ \hline
+		Conexión del proyecto Spring & \textit{Datasource} PostgreSQL hacia la base mediante un túnel SSH; la aplicación crea las tablas & Figuras~\ref{fig:tablas} y \ref{fig:api} \\ \hline
+		Reporte en PDF con la estructura solicitada & Este documento & --- \\ \hline
+	\end{tabular}
+	\caption{Equivalencia entre la guía de cotejo y el trabajo realizado}
+	\label{tab:equivalencia}
+\end{table}
+
+\section{\color{colorIPN}{Conceptos}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3.6cm} | p{11.4cm}}\hline \hline
+		\textbf{Concepto} & \textbf{Definición} \\ \hline \hline
+		YugabyteDB & Base de datos SQL distribuida y de código abierto. Su capa YSQL es compatible con PostgreSQL \cite{ysql}. \\ \hline
+		\texttt{yugabyted} & Herramienta que arranca y administra un nodo de YugabyteDB \cite{yugabyted}. \\ \hline
+		Contenedor & Proceso aislado que empaqueta un programa con sus dependencias. Se crea desde una imagen y se puede borrar o recrear sin afectar el sistema anfitrión. \\ \hline
+		Podman & Motor de contenedores compatible con los comandos de Docker, que no necesita un servicio residente con privilegios \cite{podman}. \\ \hline
+		Volumen & Almacenamiento persistente que sobrevive al contenedor, donde se guardan los datos de la base. \\ \hline
+		Túnel SSH & Conexión cifrada que reenvía un puerto local de la computadora hacia un puerto del servidor, sin exponerlo a internet \cite{opensshl}. \\ \hline
+		JDBC y \textit{datasource} & Interfaz de Java para bases de datos. El controlador de PostgreSQL permite conectarse a YSQL \cite{pgjdbc}. \\ \hline
+		Hibernate \texttt{ddl-auto} & Opción que hace que Hibernate cree o actualice las tablas a partir de las entidades \cite{hibernate}. \\ \hline
+		Variable de entorno & Valor definido fuera del código, útil para no escribir contraseñas en los archivos del proyecto. \\ \hline \hline
+	\end{tabular}
+	\caption{Conceptos utilizados en la práctica}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Arquitectura de la solución}}
+
+La API corre en la computadora del desarrollador. La base YugabyteDB corre en un contenedor sobre el VPS, y el puerto de YSQL queda publicado solo hacia la propia máquina del servidor. La aplicación llega a él por un túnel SSH, de modo que la base no queda expuesta a internet:
+
+\begin{center}
+\texttt{ApiEventos2 (puerto 8080) $\rightarrow$ localhost:5434 $\rightarrow$ túnel SSH $\rightarrow$ VPS:5434 $\rightarrow$ contenedor:5433 (YSQL)}
+\end{center}
+
+\subsection{\color{colorESCOM}{Revisión de recursos del servidor}}
+
+Antes de instalar nada se revisaron la memoria, el disco y los contenedores que ya corrían en el VPS, para no afectarlos. El servidor cuenta con 23 GiB de memoria (19 GiB libres) y 272 GiB de disco libres, suficientes para YugabyteDB. Los puertos 5432 y 5433 ya estaban ocupados por otras bases PostgreSQL, y por eso el servicio nuevo se publica en el 5434.
+
+\subsection{\color{colorESCOM}{Descarga de la imagen y creación del contenedor}}
+
+La imagen oficial se descargó con \texttt{podman pull}. El contenedor se creó con el nombre \texttt{yugabyte-eventos}, y sus parámetros responden a decisiones concretas:
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{5.2cm} | p{9.8cm}}\hline \hline
+		\textbf{Parámetro} & \textbf{Motivo} \\ \hline \hline
+		\texttt{-p 127.0.0.1:5434:5433} & Publica YSQL solo en la máquina del servidor, para no exponer la base a internet. \\ \hline
+		\texttt{-v yugabyte-eventos-data} & Guarda los datos en un volumen que sobrevive al contenedor. \\ \hline
+		\texttt{ysql\_enable\_auth=true} & Exige contraseña para conectarse a YSQL. \\ \hline
+		\texttt{-{}-base\_dir} & Fija el directorio de datos dentro del volumen. \\ \hline \hline
+	\end{tabular}
+	\caption{Parámetros del contenedor}
+\end{table}
+
+\begin{lstlisting}[caption={Creación del contenedor de YugabyteDB}]
+podman pull docker.io/yugabytedb/yugabyte:latest
+
+podman run -d --name yugabyte-eventos \
+  -p 127.0.0.1:5434:5433 \
+  -v yugabyte-eventos-data:/home/yugabyte/yb_data \
+  docker.io/yugabytedb/yugabyte:latest \
+  bin/yugabyted start --base_dir=/home/yugabyte/yb_data --background=false \
+  --tserver_flags="ysql_enable_auth=true"
+\end{lstlisting}
+
+La Figura~\ref{fig:contenedor} muestra el contenedor activo con su puerto publicado y el registro de arranque de YugabyteDB.
+
+\captura{02_contenedor_yugabyte.png}{Contenedor \texttt{yugabyte-eventos} activo y YugabyteDB iniciado}{fig:contenedor}
+
+\subsection{\color{colorESCOM}{Creación de la base de datos}}
+
+Se entró a la consola de YSQL (\texttt{ysqlsh}) dentro del contenedor. Como la autenticación está activa, la contraseña inicial del usuario \texttt{yugabyte} se cambió por una propia con \texttt{ALTER USER}, y después se creó la base:
+
+\begin{lstlisting}[caption={Creación de la base de datos en YSQL}]
+podman exec -it yugabyte-eventos bash -c 'bin/ysqlsh -h $(hostname) -U yugabyte'
+
+ALTER USER yugabyte WITH PASSWORD '<contrasena_propia>';
+CREATE DATABASE gestioneventos;
+\l
+\end{lstlisting}
+
+La Figura~\ref{fig:base} lista las bases del servidor, donde aparece \texttt{gestioneventos}.
+
+\captura{03_base_gestioneventos.png}{Base de datos \texttt{gestioneventos} creada en YugabyteDB}{fig:base}
+
+\subsection{\color{colorESCOM}{Conexión del proyecto Spring Boot}}
+
+El proyecto \texttt{ApiEventos2} usaba MySQL. Migrarlo a YugabyteDB requirió dos cambios: reemplazar en el \texttt{pom.xml} la dependencia del controlador de MySQL por la de PostgreSQL (\texttt{org.postgresql:postgresql}) y modificar las propiedades del \textit{datasource}. Las entidades, los repositorios y los controladores no se modificaron: JPA e Hibernate abstraen las diferencias entre motores \cite{hibernate}.
+
+La URL, el usuario y la contraseña no están escritos en el código, sino que se leen de variables de entorno:
+
+\begin{lstlisting}[caption={Propiedades del \textit{datasource} en \texttt{application.properties}}]
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/gestioneventos}
+spring.datasource.username=${DB_USER:postgres}
+spring.datasource.password=${DB_PASSWORD:}
+spring.jpa.hibernate.ddl-auto=update
+\end{lstlisting}
+
+Como el puerto de la base solo escucha en el servidor, desde la computadora se abre un túnel SSH y se define la conexión hacia el puerto local. El túnel debe permanecer abierto mientras la aplicación corre.
+
+\begin{lstlisting}[caption={Túnel SSH y arranque de la aplicación}]
+ssh -N -L 5434:127.0.0.1:5434 root@IP_DEL_VPS
+
+$env:DB_URL = "jdbc:postgresql://localhost:5434/gestioneventos"
+$env:DB_USER = "yugabyte"
+$env:DB_PASSWORD = "<contrasena_propia>"
+.\mvnw spring-boot:run
+\end{lstlisting}
+
+Al arrancar, Hibernate se conectó a la base y creó las tablas a partir de las entidades, gracias a \texttt{ddl-auto=update} (Figura~\ref{fig:tablas}). El registro termina con la inicialización del \texttt{EntityManagerFactory}, el servidor Tomcat en el puerto 8080 y el mensaje \textit{Started} de la aplicación (Figura~\ref{fig:api}).
+
+\captura{04_hibernate_crea_tablas.png}{Hibernate crea las tablas en YugabyteDB}{fig:tablas}
+
+\captura{05_api_iniciada.png}{Aplicación iniciada con la base de YugabyteDB}{fig:api}
+
+\section{\color{colorIPN}{Resultados}}
+
+\subsection{\color{colorESCOM}{Modelo de datos}}
+
+La aplicación creó seis tablas, relacionadas por llaves foráneas:
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3.4cm} | p{11.6cm}}\hline \hline
+		\textbf{Tabla} & \textbf{Descripción} \\ \hline \hline
+		\texttt{Evento} & \textbf{Entidad principal.} Eventos con nombre único, descripción y fecha. \\ \hline
+		\texttt{Rol} & \textbf{Entidad secundaria.} Roles de los usuarios del sistema. \\ \hline
+		\texttt{Usuario} & Usuarios con su nombre de usuario, correo, estado y roles. \\ \hline
+		\texttt{UsuarioRol} & Tabla de unión entre \texttt{Usuario} y \texttt{Rol}, con llaves foráneas a ambas. \\ \hline
+		\texttt{Archivo} & Archivos guardados dentro de la base de datos. \\ \hline
+		\texttt{ArchivoDisco} & Archivos guardados en el disco, con su ruta. \\ \hline \hline
+	\end{tabular}
+	\caption{Tablas creadas en \texttt{gestioneventos}}
+\end{table}
+
+\subsection{\color{colorESCOM}{Carga de registros}}
+
+La guía de cotejo pide al menos tres registros por cada entidad principal y cinco por la secundaria. Los tres eventos se crearon con la API (\texttt{POST /api/v1/eventos}), que respondió con el código 201 en cada caso, lo que comprueba que Spring escribe en YugabyteDB. Los cinco roles se cargaron con SQL, porque esa entidad no tiene un controlador.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3cm} | p{5cm} | p{3.5cm}}\hline \hline
+		\textbf{Entidad} & \textbf{Cómo se cargó} & \textbf{Registros} \\ \hline \hline
+		\texttt{Evento} (principal) & API REST con \texttt{POST} & 3 \\ \hline
+		\texttt{Rol} (secundaria) & SQL con \texttt{INSERT} & 5 \\ \hline \hline
+	\end{tabular}
+	\caption{Registros cargados}
+\end{table}
+
+La Figura~\ref{fig:api-eventos} muestra los eventos devueltos por la API, y la Figura~\ref{fig:registros} las consultas \texttt{SELECT} directas sobre las dos tablas, desde YSQL.
+
+\captura{06_api_lista_eventos.jpg}{Eventos leídos por la API desde YugabyteDB}{fig:api-eventos}
+
+\captura{07_registros_en_tablas.png}{Consulta de los registros de \texttt{Rol} y \texttt{Evento}}{fig:registros}
+
+\subsection{\color{colorESCOM}{Verificación de la conexión}}
+
+La conexión quedó comprobada desde tres puntos distintos: el contenedor activo y el registro de arranque de YugabyteDB, el registro de la aplicación, donde Hibernate creó las tablas y se inicializó el \texttt{EntityManagerFactory}, y las consultas directas en YSQL, donde aparecen los mismos registros que la API devuelve. Que ambos lados muestren los mismos datos confirma que la aplicación y la base están conectadas.
+
+\section{\color{colorIPN}{Conclusiones}}
+
+Se desplegó YugabyteDB en un contenedor sobre un VPS, se creó la base \texttt{gestioneventos} y se conectó con ella el proyecto \texttt{ApiEventos2} de Spring Boot. La base quedó con seis tablas, con tres registros en la entidad principal (\texttt{Evento}) y cinco en la secundaria (\texttt{Rol}). Un solo \texttt{podman run} reemplazó la instalación manual del gestor, y el volumen permite recrear el contenedor sin perder los datos.
+
+Del lado de Spring, migrar de MySQL a YugabyteDB solo requirió cambiar la dependencia del controlador y las propiedades del \textit{datasource}, porque YSQL es compatible con PostgreSQL y Hibernate abstrae las diferencias entre motores.
+
+Durante el trabajo aparecieron varios puntos que conviene cuidar:
+
+\begin{itemize}
+	\item \textbf{Puertos ocupados.} YugabyteDB usa por defecto el puerto 5433, que en el servidor ya tenía otra base. Se publicó en el 5434 y se revisaron los puertos antes de crear el contenedor.
+	\item \textbf{Seguridad.} Publicar el puerto solo hacia la máquina del servidor, activar la autenticación y entrar por un túnel SSH evita exponer la base a internet. La contraseña no se escribió en el código: se lee de una variable de entorno.
+	\item \textbf{Contraseña inicial.} Con la autenticación activada, la contraseña por defecto es pública, por lo que se cambia de inmediato.
+	\item \textbf{Codificación.} Al pegar texto con acentos en la terminal se perdieron los caracteres. Se corrigieron con \texttt{UPDATE} usando códigos Unicode, y los datos que entraron por la API, que usa UTF-8, no tuvieron el problema.
+	\item \textbf{Túnel abierto.} La aplicación solo se conecta mientras el túnel SSH está activo; si se cierra esa ventana, la conexión se corta.
+\end{itemize}
+
+\section{\color{colorIPN}{Referencias bibliográficas}}
+\printbibliography[heading=none]
+
+\end{document}

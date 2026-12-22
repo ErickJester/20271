@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[letterpaper,landscape,margin=1.6cm,top=1.4cm]{geometry}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor,tikz,tabularx,colortbl,array,fancyhdr}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\definecolor{vino}{HTML}{5B2A6E}
+\definecolor{coral}{HTML}{E4572E}
+\definecolor{menta}{HTML}{17877B}
+\definecolor{mostaza}{HTML}{E8A317}
+\definecolor{tinta}{HTML}{1F4E9E}
+\definecolor{crema}{HTML}{FBF6EE}
+\pagecolor{crema}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{vino}Bitácora de estudio \textbullet\ \thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\estacion}[3]{\begin{tcolorbox}[colback=#1,colframe=#1,coltext=white,arc=0pt,boxrule=0pt]{\Large\bfseries #2}\hfill{\small #3}\end{tcolorbox}}
+\newcommand{\falto}[1]{\textcolor{coral}{\bfseries #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtcolorbox{ficha}[2][vino]{colback=white,colframe=#1,title={#2},fonttitle=\bfseries,arc=3mm,boxrule=1pt}
+
+\begin{document}
+
+\begin{tcolorbox}[colback=vino,colframe=vino,coltext=white,arc=4mm,halign=center]
+{\Huge\bfseries Mi bitácora para no estudiar de última hora}\\[4pt]
+{\large Bases de datos relacionales: normalización, transacciones e índices}
+\end{tcolorbox}
+
+\estacion{menta}{Mapa de ruta}{repaso espaciado}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,hito/.style={circle,fill=menta,text=white,font=\bfseries,minimum size=1.5cm},
+ txt/.style={text width=5cm,align=center}]
+\draw[line width=3pt,menta!40] (0,0)--(18,0);
+\foreach \x/\d/\f/\q in {0/D1/8 dic/{Vaciar la memoria en papel, corregir y armar tarjetas.},
+ 6/D3/10 dic/{Normalizar una tabla de pedidos sin ver apuntes.},
+ 12/D7/14 dic/{Simular dos transferencias simultáneas y explicar el fallo.},
+ 18/D21/28 dic/{Diseñar una base pequeña completa con sus índices.}}{
+ \node[hito] at (\x,0) {\d};
+ \node[font=\bfseries\color{vino}] at (\x,1.15) {\f};
+ \node[txt,text width=4.4cm] at (\x,-1.7) {\q};}
+\end{tikzpicture}
+\end{center}
+
+\estacion{mostaza}{La mezcladora}{práctica intercalada}
+
+Tres ingredientes: {\color{vino}\bfseries N} normalización, {\color{menta}\bfseries T} transacciones, {\color{coral}\bfseries I} índices.
+
+\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{|*{5}{>{\centering\arraybackslash}X|}}
+\hline
+\rowcolor{mostaza!35}\textbf{Lunes} & \textbf{Martes} & \textbf{Miércoles} & \textbf{Jueves} & \textbf{Sábado} \\
+\hline
+N $\rightarrow$ I $\rightarrow$ T & T $\rightarrow$ N $\rightarrow$ I & I $\rightarrow$ T $\rightarrow$ N & N $\rightarrow$ T $\rightarrow$ I & I $\rightarrow$ N $\rightarrow$ T \\
+\hline
+Una definición de cada uno & Un ejercicio corto de cada uno & Detectar cuál falla en un caso & Explicar cómo se afectan entre sí & Mini examen revuelto \\
+\hline
+\end{tabularx}
+
+\textbf{Por qué así:} en un proyecto real nadie avisa de qué tema es el problema. Una consulta lenta puede venir de un índice que falta o de un diseño mal normalizado, y alternar me obliga a distinguirlos.
+
+\newpage
+\estacion{tinta}{Descarga de memoria}{hoja en blanco}
+
+{\color{tinta}\bfseries Azul: lo que salió solo.} \quad \falto{Naranja: lo que recuperé al abrir los apuntes.}
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=tinta,arc=0pt,underlay={\begin{tcbclipinterior}\draw[step=6mm,tinta!12] (interior.south west) grid (interior.north east);\end{tcbclipinterior}}]
+\begin{minipage}[t]{0.48\textwidth}
+\color{tinta}
+\textbf{Normalización}\\
+-- sirve para no repetir datos\\
+-- 1FN: valores atómicos\\
+-- 3FN: nada depende de otra columna que no sea llave\\
+\falto{-- 2FN: nada depende solo de una parte de la llave compuesta}
+
+\medskip
+\textbf{Índices}\\
+-- hacen más rápidas las búsquedas\\
+\falto{-- vuelven más lentas las escrituras}\\
+\falto{-- en un índice compuesto importa el orden de las columnas}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\color{tinta}
+\textbf{Transacciones}\\
+-- todo se hace o nada se hace\\
+-- COMMIT guarda y ROLLBACK deshace\\
+-- ACID: atomicidad, consistencia, aislamiento, durabilidad\\
+\falto{-- lectura sucia: leer algo que todavía no se confirma}\\
+\falto{-- los niveles de aislamiento cambian qué anomalías se permiten}
+\end{minipage}
+\end{tcolorbox}
+
+\textbf{Balance:} 7 de 12 ideas salieron sin ayuda. La definición de transacciones la tengo clara; los índices fueron lo más flojo, porque solo recordé su ventaja.
+
+\estacion{coral}{Cinco porqués}{interrogación elaborativa}
+
+\begin{tcbraster}[raster columns=3,raster equal height=rows,colback=white,colframe=coral,fontupper=\small,fonttitle=\bfseries\small]
+\begin{tcolorbox}[title={¿Por qué repetir datos causa errores?}]
+Porque al cambiar un valor hay que actualizar todas sus copias. Si una se queda atrás, la base se contradice.
+\end{tcolorbox}
+\begin{tcolorbox}[title={¿Por qué una transferencia necesita transacción?}]
+Porque son dos cambios que solo tienen sentido juntos. Si falla el segundo, hay que deshacer el primero.
+\end{tcolorbox}
+\begin{tcolorbox}[title={¿Por qué un índice acelera una búsqueda?}]
+Porque mantiene las claves ordenadas, normalmente en un árbol B, y evita recorrer toda la tabla.
+\end{tcolorbox}
+\begin{tcolorbox}[title={¿Por qué no conviene indexar todo?}]
+Porque cada inserción o cambio también actualiza los índices, que además ocupan espacio.
+\end{tcolorbox}
+\begin{tcolorbox}[title={¿Por qué existe más de un nivel de aislamiento?}]
+Porque más aislamiento da más seguridad, pero reduce la concurrencia. Cada sistema elige su equilibrio.
+\end{tcolorbox}
+\end{tcbraster}
+
+\newpage
+\estacion{vino}{Todo de un vistazo}{codificación dual}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,
+ disco/.style={cylinder,shape border rotate=90,aspect=0.25,draw=vino,very thick,fill=vino!12,minimum width=3.4cm,minimum height=2.7cm,align=center},
+ g/.style={circle,very thick,text width=3.2cm,align=center,inner sep=1pt},
+ f/.style={-{Stealth[length=3mm]},line width=1.6pt}]
+\node[disco] (db) {\textbf{Base de datos}\\sana};
+\node[g,draw=menta,fill=menta!12,left=3.6cm of db] (n) {\tikz{\draw[thick] (0,0) grid[step=0.25] (0.75,0.5);}\\[2pt]\textbf{Normalización}\\cada dato en su lugar};
+\node[g,draw=mostaza,fill=mostaza!15,right=3.6cm of db] (i) {\tikz{\draw[thick] (0,0) circle (0.22); \draw[very thick] (0.16,-0.16)--(0.45,-0.45);}\\[2pt]\textbf{Índices}\\encontrar rápido};
+\node[g,draw=coral,fill=coral!12,below=1.1cm of db] (t) {\tikz{\draw[very thick,-{Stealth}] (0,0.15)--(0.7,0.15); \draw[very thick,-{Stealth}] (0.7,-0.1)--(0,-0.1);}\\[2pt]\textbf{Transacciones}\\todo o nada};
+\draw[f,menta] (n)--node[above]{evita contradicciones} (db);
+\draw[f,mostaza] (i)--node[above]{acelera lecturas} (db);
+\draw[f,coral] (t)--node[right]{protege los cambios} (db);
+\end{tikzpicture}
+\end{center}
+
+\estacion{menta}{Del salón a la vida}{ejemplos y contraejemplos}
+
+\begin{tcbraster}[raster columns=3,raster equal height=rows,colback=white,fontupper=\small,fonttitle=\bfseries]
+\begin{tcolorbox}[colframe=menta,title={Normalización}]
+\textbf{Sí:} tus contactos guardan cada número una vez y los grupos solo apuntan a la persona.\par
+\textbf{Sí:} la escuela registra tu dirección en un solo expediente.\par
+\textcolor{coral}{\textbf{No:}} una libreta donde copias el teléfono de alguien en cada página donde aparece.
+\end{tcolorbox}
+\begin{tcolorbox}[colframe=coral,title={Transacción}]
+\textbf{Sí:} la máquina solo cobra si entrega el producto.\par
+\textbf{Sí:} un intercambio de estampas donde ambos entregan o ninguno.\par
+\textcolor{coral}{\textbf{No:}} pagar un pedido que nunca se registra y sin devolución.
+\end{tcolorbox}
+\begin{tcolorbox}[colframe=mostaza,title={Índice}]
+\textbf{Sí:} el índice al final de un libro.\par
+\textbf{Sí:} los letreros de los pasillos del supermercado.\par
+\textcolor{coral}{\textbf{No:}} buscar un calcetín vaciando todos los cajones.
+\end{tcolorbox}
+\end{tcbraster}
+
+\newpage
+\estacion{mostaza}{Tres cajas}{sistema Leitner}
+
+\begin{tcbraster}[raster columns=4,raster equal height=rows,halign=center,valign=center,height=3.7cm]
+\begin{ficha}{C1}
+¿Qué exige la 2FN?\tcblower\small Estar en 1FN y no tener dependencias parciales de la llave.
+\end{ficha}
+\begin{ficha}{C2}
+¿Qué significa la I de ACID?\tcblower\small Aislamiento entre transacciones simultáneas.
+\end{ficha}
+\begin{ficha}{C3}
+¿Qué costo tiene un índice?\tcblower\small Escrituras más lentas y más espacio.
+\end{ficha}
+\begin{ficha}{C4}
+¿Qué es una lectura sucia?\tcblower\small Leer un cambio que aún no se confirma.
+\end{ficha}
+\end{tcbraster}
+
+Caja 1: diario. Caja 2: al tercer día. Caja 3: cada semana. Si acierto, la tarjeta avanza; si fallo, regresa a la caja 1.
+
+\begin{tabularx}{\textwidth}{|l|*{3}{>{\centering\arraybackslash}X|}}
+\hline
+\rowcolor{mostaza!35}\textbf{Tarjeta} & \textbf{Día 1} & \textbf{Día 2} & \textbf{Día 3} \\
+\hline
+C1 & Bien: 1 a 2 & No toca & Bien: 2 a 3 \\ \hline
+C2 & Bien: 1 a 2 & No toca & Mal: 2 a 1 \\ \hline
+C3 & Mal: se queda en 1 & Bien: 1 a 2 & Bien: 2 a 3 \\ \hline
+C4 & Mal: se queda en 1 & Bien: 1 a 2 & Mal: 2 a 1 \\ \hline
+\end{tabularx}
+
+\textbf{Cierre:} en la caja 1 quedan C2 y C4; en la caja 3, C1 y C3. En C2 confundí aislamiento con integridad y en C4 la mezclé con la lectura no repetible.
+
+\estacion{tinta}{Lo que me llevo}{reflexión final}
+
+\begin{ficha}[tinta]{¿Qué técnica me costó más?}
+La práctica intercalada. Mi costumbre era terminar un tema antes de abrir el siguiente, y al cambiar de uno a otro sentía que no avanzaba en ninguno. Los primeros ejercicios me tomaron más tiempo porque primero tenía que descubrir qué se me estaba preguntando. Después noté que esa era justo la parte que me fallaba en los exámenes. Me quedo con ella, pero con bloques cortos y anotando al final qué señal me indicó cada tema.
+\end{ficha}
+
+\end{document}

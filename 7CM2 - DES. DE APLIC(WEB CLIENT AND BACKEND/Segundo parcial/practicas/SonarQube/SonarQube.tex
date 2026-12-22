@@ -1,0 +1,317 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\renewcommand\lstlistingname{Código}
+
+\lstset{
+	basicstyle=\footnotesize\ttfamily,
+	numbers=left,
+	numberstyle=\tiny,
+	frame=tb,
+	tabsize=4,
+	columns=fixed,
+	showstringspaces=false,
+	keepspaces,
+	keywordstyle=\color{colorIPN}\bfseries,
+	stringstyle=\color{colorESCOM},
+	breaklines=true,
+	extendedchars=true,
+	inputencoding=utf8,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\newcommand{\captura}[3]{%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{#1}
+	\caption{#2}
+	\label{#3}
+\end{figure}}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries  \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\Large \color{colorIPN}{Web client and backend development frameworks}.\par}
+	\vspace{1.5cm}
+	{\Large  \color{colorESCOM}{Análisis de calidad de código con SonarQube}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par}
+	\vspace{1.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno:}\par}
+	{\Large\itshape \color{colorIPN}{Angel Frausto Robles}\par}
+	{\Large\itshape \color{colorIPN}{Boleta: 2019630177}\par}
+	\vspace{0.6cm}
+	{\Large\itshape \color{colorIPN}{7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+\pagebreak
+
+\section{\color{colorIPN}{Introducción}}
+
+La calidad del código fuente no se limita a que el programa compile y funcione. Un código que pasa sus pruebas puede contener errores latentes, malas prácticas que dificultan su mantenimiento o puntos débiles de seguridad que solo se manifiestan en producción. El análisis estático examina el código sin ejecutarlo y lo contrasta con un conjunto de reglas para detectar esos problemas desde etapas tempranas \cite{sonardocs}.
+
+SonarQube es una plataforma de análisis estático que clasifica los hallazgos en tres dimensiones: fiabilidad, seguridad y mantenibilidad. Además mide la cobertura de pruebas y la duplicación de código, y decide mediante un \textit{quality gate} si un proyecto cumple los criterios definidos para considerarse aceptable.
+
+Este reporte documenta el despliegue de SonarQube Community Build con su base de datos PostgreSQL en contenedores sobre un servidor virtual privado (VPS), la configuración de un perfil de reglas exigente y de un \textit{quality gate} propio, y el análisis de una API REST de frases hecha con Spring Boot. El proyecto se analizó en dos versiones: la inicial, que no cumple los criterios, y la corregida, que los cumple. La comparación de ambos resultados muestra el efecto de cada corrección.
+
+\section{\color{colorIPN}{Conceptos}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3.6cm} | p{11.4cm}}\hline \hline
+		\textbf{Concepto} & \textbf{Definición} \\ \hline \hline
+		Análisis estático & Revisión automática del código fuente, sin ejecutarlo, para detectar defectos, malas prácticas y vulnerabilidades. \\ \hline
+		SonarQube & Plataforma que centraliza los resultados del análisis estático de varios proyectos y lenguajes \cite{sonardocs}. \\ \hline
+		Perfil de calidad & Conjunto de reglas que se aplican a un lenguaje. \textit{Sonar way comprehensive} activa 608 reglas de Java. \\ \hline
+		\textit{Quality gate} & Conjunto de condiciones sobre métricas que el proyecto debe cumplir. Si alguna falla, el resultado es \textit{Failed}. \\ \hline
+		Fiabilidad, seguridad y mantenibilidad & Dimensiones de los \textit{issues}: errores que pueden romper el programa, debilidades explotables y código difícil de modificar. \\ \hline
+		\textit{Security hotspot} & Fragmento sensible que requiere revisión humana para decidir si es seguro. \\ \hline
+		Cobertura de pruebas & Porcentaje de líneas ejecutadas por las pruebas automáticas. La mide JaCoCo \cite{jacoco}. \\ \hline
+		SonarScanner para Maven & Complemento que analiza el proyecto y envía el reporte al servidor \cite{sonarmaven}. \\ \hline
+		Prueba unitaria con Mockito & Prueba de una clase aislada donde sus dependencias se sustituyen por objetos simulados \cite{mockito}. \\ \hline
+		DTO & Objeto de transferencia de datos. Define qué campos recibe o expone la API sin usar directamente la entidad persistente. \\ \hline
+		Túnel SSH & Conexión cifrada que reenvía un puerto local hacia un puerto del servidor, sin exponerlo a internet \cite{opensshl}. \\ \hline \hline
+	\end{tabular}
+	\caption{Conceptos utilizados en la práctica}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Arquitectura de la solución}}
+
+SonarQube y su base de datos se ejecutan como dos contenedores Podman en el VPS, conectados por una red propia. El puerto del servicio se publica solo en la interfaz local del servidor (\texttt{127.0.0.1:9000}), por lo que no es accesible desde internet. Desde la computadora de desarrollo se llega a él con un túnel SSH que reenvía el puerto 9000. El análisis se ejecuta en la computadora con Maven y envía el reporte al servidor por ese mismo túnel.
+
+\subsection{\color{colorESCOM}{Despliegue de SonarQube y PostgreSQL}}
+
+Se creó una red de contenedores y primero se arrancó PostgreSQL 17 con un volumen para sus datos y un límite de memoria. La contraseña de la base se generó de forma aleatoria en una variable del entorno de la sesión, de modo que no queda escrita en ningún archivo. Después se creó el contenedor de SonarQube Community Build, con 4~GB de memoria, un límite de archivos abiertos ampliado y tres volúmenes para sus datos, extensiones y bitácoras.
+
+\begin{lstlisting}[language=bash,caption={Contenedores de SonarQube y su base de datos},label={cod:podman}]
+podman network create sonarnet
+podman run -d --name sonarqube-db --network sonarnet --memory 1g \
+  -e POSTGRES_USER=sonar -e POSTGRES_PASSWORD=$SONAR_DB_PW \
+  -e POSTGRES_DB=sonarqube -v sonar-pg-data:/var/lib/postgresql/data \
+  docker.io/library/postgres:17
+podman run -d --name sonarqube --network sonarnet \
+  -p 127.0.0.1:9000:9000 --memory 4g --ulimit nofile=131072:131072 \
+  -e SONAR_JDBC_URL=jdbc:postgresql://IP_DE_LA_BASE:5432/sonarqube \
+  -e SONAR_JDBC_USERNAME=sonar -e SONAR_JDBC_PASSWORD=$SONAR_DB_PW \
+  -e SONAR_SEARCH_JAVAADDITIONALOPTS=-Dnode.store.allow_mmap=false \
+  -v sonar-data:/opt/sonarqube/data -v sonar-extensions:/opt/sonarqube/extensions \
+  -v sonar-logs:/opt/sonarqube/logs docker.io/library/sonarqube:community
+\end{lstlisting}
+
+La opción \texttt{allow\_mmap=false} permite que el motor de búsqueda embebido arranque sin modificar parámetros del sistema operativo del servidor. En el primer arranque, SonarQube no pudo resolver por nombre el contenedor de la base de datos dentro de la red, por lo que se apuntó la cadena JDBC a la dirección IP de la base. Con ello el servicio inició correctamente. La Figura~\ref{fig:contenedores} muestra ambos contenedores en ejecución.
+
+\captura{01_contenedores_sonarqube.png}{Contenedores de SonarQube y PostgreSQL en ejecución}{fig:contenedores}
+
+\subsection{\color{colorESCOM}{Acceso, token y proyecto}}
+
+Se abrió el túnel con \texttt{ssh -N -L 9000:127.0.0.1:9000} hacia el VPS y se ingresó a \texttt{http://localhost:9000}. En el primer acceso se cambió la contraseña inicial del administrador. Después se generó un \textit{Global Analysis Token}, que se guardó únicamente en la variable de entorno \texttt{SONAR\_TOKEN} de la sesión de trabajo, y se creó manualmente el proyecto \texttt{apifrases2} con el nombre \textit{API Frases}.
+
+\subsection{\color{colorESCOM}{Perfil de calidad y \textit{quality gate}}}
+
+Se estableció \textit{Sonar way comprehensive} como perfil por defecto de Java (Figura~\ref{fig:perfil}). Es el perfil con más reglas, 608, frente a 263 del perfil base. Se creó además el \textit{quality gate} \textit{Frases 100} y se asignó al proyecto. Sus condiciones sobre el código general son:
+
+\begin{itemize}
+	\item Cobertura menor a 80\,\%.
+	\item Líneas duplicadas mayores a 3\,\%.
+	\item Cualquier \textit{issue} abierto (mayor a 0).
+	\item Calificación de mantenibilidad, fiabilidad o seguridad peor que A.
+	\item \textit{Security hotspots} revisados menores a 100\,\%.
+\end{itemize}
+
+Las Figuras~\ref{fig:gate} y \ref{fig:gateproy} muestran las condiciones y la asignación del \textit{gate} al proyecto.
+
+\captura{02_perfil.jpg}{Perfil \textit{Sonar way comprehensive} como perfil por defecto de Java}{fig:perfil}
+\captura{03_gate_condiciones.jpg}{Condiciones del \textit{quality gate} Frases 100 sobre el código general}{fig:gate}
+\captura{03b_gate_proyecto.jpg}{Proyecto API Frases asociado al \textit{quality gate} Frases 100}{fig:gateproy}
+
+\subsection{\color{colorESCOM}{Configuración del proyecto Maven}}
+
+El archivo \texttt{pom.xml} se configuró con el complemento de SonarQube, con JaCoCo para generar el reporte de cobertura y con las propiedades del proyecto. Un archivo \texttt{lombok.config} marca el código generado por Lombok para que no cuente en la cobertura.
+
+\begin{lstlisting}[language=XML,caption={Propiedades de SonarQube y complementos en el pom.xml},label={cod:pom}]
+<properties>
+    <sonar.projectKey>apifrases2</sonar.projectKey>
+    <sonar.projectName>API Frases</sonar.projectName>
+    <sonar.host.url>http://localhost:9000</sonar.host.url>
+    <sonar.coverage.exclusions>**/Frases7Cm2Application.java</sonar.coverage.exclusions>
+    <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+</properties>
+<plugin>
+    <groupId>org.jacoco</groupId>
+    <artifactId>jacoco-maven-plugin</artifactId>
+    <version>0.8.16</version>
+    <executions>
+        <execution><id>preparar-agente</id><goals><goal>prepare-agent</goal></goals></execution>
+        <execution><id>reporte</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+    </executions>
+</plugin>
+<plugin>
+    <groupId>org.sonarsource.scanner.maven</groupId>
+    <artifactId>sonar-maven-plugin</artifactId>
+    <version>5.9.0.7382</version>
+</plugin>
+\end{lstlisting}
+
+\section{\color{colorIPN}{Resultados}}
+
+\subsection{\color{colorESCOM}{Análisis de la versión inicial (0.1.0)}}
+
+La primera versión de la API de frases se analizó sin ejecutar las pruebas, porque su única prueba arrancaba el contexto completo y requería una base MySQL activa. El análisis se ejecutó con el token en la variable de entorno:
+
+\begin{lstlisting}[language=bash,caption={Análisis de la versión inicial},label={cod:inicial}]
+.\mvnw clean verify -DskipTests sonar:sonar "-Dsonar.projectVersion=0.1.0" "-Dsonar.token=$env:SONAR_TOKEN"
+\end{lstlisting}
+
+El resultado fue \textit{Failed}: seis \textit{issues} (dos de seguridad, tres de fiabilidad y uno de mantenibilidad), calificación D en fiabilidad y en seguridad, y cobertura de 0\,\% sobre 25 líneas por cubrir. La Tabla~\ref{tab:issues} describe cada uno y la corrección aplicada, y la Figura~\ref{fig:issues} los muestra en el panel, ya marcados como corregidos tras el segundo análisis.
+
+\begin{table}[H]
+	\centering
+	\small
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{|p{4.1cm}|p{1.6cm}|p{4.5cm}|p{4.8cm}|}
+		\hline
+		\textbf{Hallazgo} & \textbf{Dimensión} & \textbf{Causa} & \textbf{Corrección} \\ \hline
+		Reemplazar la entidad persistente por un DTO (2 casos, regla S4684) & Seguridad, alta & Los métodos \texttt{create} y \texttt{update} recibían la entidad \texttt{Frase} en el cuerpo de la petición. & Se creó \texttt{FraseDTO} con validaciones y los métodos reciben el DTO. \\ \hline
+		Guardar y reutilizar el \texttt{Random} (regla S2119) & Fiabilidad, alta & Se creaba un \texttt{new Random()} en cada llamada a \texttt{aleatorio}. & Se usa un \texttt{SecureRandom} como atributo reutilizable. \\ \hline
+		Quitar la inyección por campo (2 casos, regla S6813) & Fiabilidad y mantenibilidad, media & Se usaba \texttt{@Autowired} sobre atributos del controlador y del servicio. & Inyección por constructor con atributos \texttt{final}. \\ \hline
+		Devolver la expresión directamente (regla S1488) & Mantenibilidad, baja & La variable local \texttt{elegida} solo se asignaba para devolverla. & Se retorna la expresión directamente. \\ \hline
+	\end{tabular}
+	\caption{\textit{Issues} de la versión inicial y su corrección}
+	\label{tab:issues}
+\end{table}
+
+\captura{04_issues_iniciales.jpg}{\textit{Issues} detectados en la versión 0.1.0 y marcados como corregidos en la versión 1.0.0}{fig:issues}
+
+\subsection{\color{colorESCOM}{Correcciones al código}}
+
+Además de resolver los seis \textit{issues}, se hicieron tres cambios de apoyo: el repositorio extiende \texttt{ListCrudRepository}, lo que elimina una conversión forzada de tipo; los métodos \texttt{read} y \texttt{update} responden 404 cuando la frase no existe, en lugar de fallar con una excepción de puntero nulo; y las credenciales de la base de datos se leen de variables de entorno en lugar de estar escritas en \texttt{application.properties}. El Código~\ref{cod:servicio} muestra el servicio corregido.
+
+\begin{lstlisting}[language=Java,caption={Servicio corregido con inyección por constructor y SecureRandom},label={cod:servicio}]
+@Service
+public class FraseServicesimpl implements FraseServicies {
+
+    private final FraseDao dao;
+    private final SecureRandom random = new SecureRandom();
+
+    public FraseServicesimpl(FraseDao dao) {
+        this.dao = dao;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Frase aleatorio(List<Frase> listaDeFrases) {
+        if (listaDeFrases.isEmpty()) {
+            return null;
+        }
+        return listaDeFrases.get(random.nextInt(listaDeFrases.size()));
+    }
+}
+\end{lstlisting}
+
+El DTO que recibe ahora la API se define como un \textit{record} con validaciones:
+
+\begin{lstlisting}[language=Java,caption={DTO de entrada con validaciones},label={cod:dto}]
+public record FraseDTO(
+        @NotBlank @Size(max = 500) String textoFrase,
+        @NotBlank @Size(max = 150) String autorFrase) {
+}
+\end{lstlisting}
+
+\subsection{\color{colorESCOM}{Pruebas unitarias y cobertura}}
+
+La prueba original dependía de una base MySQL real, por lo que se eliminó. Se crearon dos clases de pruebas unitarias con Mockito, que no requieren base de datos: \texttt{FraseServicesimplTest}, con 7 pruebas sobre el servicio y el DAO simulado, y \texttt{FraseControllerTest}, con 9 pruebas que ejercitan los endpoints con \texttt{MockMvc}, incluidos los casos de frase inexistente y de datos inválidos. En total son 16 pruebas, que cubren todos los métodos del controlador y del servicio.
+
+\subsection{\color{colorESCOM}{Análisis de la versión corregida (1.0.0)}}
+
+Con las correcciones y las pruebas se ejecutó de nuevo el análisis, esta vez con las pruebas activadas para que JaCoCo genere el reporte de cobertura:
+
+\begin{lstlisting}[language=bash,caption={Análisis de la versión corregida},label={cod:final}]
+.\mvnw clean verify sonar:sonar "-Dsonar.projectVersion=1.0.0" "-Dsonar.token=$env:SONAR_TOKEN"
+\end{lstlisting}
+
+\captura{07_maven_verify.png}{Ejecución de \texttt{mvn verify}: compilación, pruebas y análisis}{fig:maven}
+
+La salida de Maven confirmó que las 16 pruebas pasaron y que el reporte se envió al servidor:
+
+\begin{lstlisting}[caption={Resultado de las pruebas y del análisis},label={cod:salida}]
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.ipn.mx.controlador.FraseControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.ipn.mx.servicio.FraseServicesimplTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Analyzed bundle 'apifrases2' with 4 classes
+[INFO] ANALYSIS SUCCESSFUL, you can find the results at: http://localhost:9000/dashboard?id=apifrases2
+[INFO] BUILD SUCCESS
+\end{lstlisting}
+
+El \textit{quality gate} pasó a \textit{Passed}, sin \textit{issues} y con las tres calificaciones en A (Figura~\ref{fig:panel}). La cobertura llegó a 100\,\% sobre 30 líneas por cubrir y la duplicación se mantuvo en 0\,\% (Figura~\ref{fig:cobertura}). La Figura~\ref{fig:actividad} muestra el historial con ambas versiones.
+
+\captura{06a_panel_final.jpg}{Panel de la versión 1.0.0: quality gate aprobado y calificaciones A}{fig:panel}
+\captura{06b_panel_cobertura.jpg}{Cobertura de 100\,\% y duplicación de 0\,\% en la versión 1.0.0}{fig:cobertura}
+\captura{05_actividad.jpg}{Historial de análisis: versión 0.1.0 fallida y versión 1.0.0 aprobada}{fig:actividad}
+
+\subsection{\color{colorESCOM}{Comparación de resultados}}
+
+\begin{table}[H]
+	\centering
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{|l|c|c|}
+		\hline
+		\textbf{Métrica} & \textbf{Versión 0.1.0} & \textbf{Versión 1.0.0} \\ \hline
+		\textit{Quality gate} & Failed & Passed \\ \hline
+		\textit{Issues} totales & 6 & 0 \\ \hline
+		Seguridad & D (2 \textit{issues}) & A \\ \hline
+		Fiabilidad & D (3 \textit{issues}) & A \\ \hline
+		Mantenibilidad & A (1 \textit{issue}) & A \\ \hline
+		Cobertura & 0\,\% & 100\,\% \\ \hline
+		Duplicación & 0\,\% & 0\,\% \\ \hline
+		\textit{Security hotspots} pendientes & 0 & 0 \\ \hline
+	\end{tabular}
+	\caption{Comparación de resultados entre versiones}
+	\label{tab:comparacion}
+\end{table}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+El análisis estático encontró problemas reales en un código que compilaba y funcionaba: una entidad de persistencia expuesta directamente en la API, un generador de números aleatorios recreado en cada llamada y una inyección de dependencias que dificulta las pruebas. Sin la herramienta, ninguno de ellos habría fallado durante el desarrollo normal.
+
+Cada hallazgo tuvo una corrección concreta y verificable. Pasar de seis \textit{issues} a cero y de 0\,\% a 100\,\% de cobertura dejó el proyecto aprobado en un \textit{quality gate} estricto, que además exige calificación A en las tres dimensiones. Escribir las pruebas unitarias con Mockito, aisladas de la base de datos, fue lo que permitió medir la cobertura sin depender de un servidor externo.
+
+El despliegue en contenedores aportó una lección adicional: la resolución de nombres entre contenedores no siempre funciona como se espera en todo entorno, y diagnosticarlo a partir de las bitácoras llevó a una solución sencilla y reproducible. Mantener el puerto de SonarQube accesible solo mediante un túnel SSH, y el token y la contraseña fuera de los archivos, redujo la superficie de exposición del servicio.
+
+\pagebreak
+\section{\color{colorIPN}{Referencias bibliográficas}}
+\printbibliography[heading=none]
+
+\end{document}

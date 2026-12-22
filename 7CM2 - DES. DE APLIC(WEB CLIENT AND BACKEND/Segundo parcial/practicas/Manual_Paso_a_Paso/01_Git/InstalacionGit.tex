@@ -1,0 +1,149 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{colorIPN}{rgb}{0.5, 0.0,0.13}
+\definecolor{colorESCOM}{rgb}{0.0, 0.5,1.0}
+\graphicspath{ {imagenes/} }
+
+\newcommand{\captura}[3]{%
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.82\textwidth]{#1}
+	\caption{#2}
+	\label{#3}
+\end{figure}}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	{ \huge \bfseries \color{colorIPN}{Instituto Politécnico Nacional} \par}
+	{ \Large \bfseries  \color{colorESCOM}{Escuela Superior de Cómputo} \par }
+	\vspace{1cm}
+	{\Large \color{colorIPN}{Web client and backend development frameworks}.\par}
+	\vspace{1.5cm}
+	{\Large  \color{colorESCOM}{Instalación y configuración de Git}\par}
+	\vspace{2cm}
+	{\Large\itshape \color{colorIPN}{Profesor: Dr. José Asunción Enríquez Zárate}\par}
+	\vspace{1.5cm}
+	{\Large\itshape \color{colorIPN}{Alumno:}\par}
+	{\Large\itshape \color{colorIPN}{Vanesa Rodriguez Verdin Sandoval}\par}
+	{\Large\itshape \color{colorIPN}{Boleta: 2022630188}\par}
+	\vspace{0.6cm}
+	{\Large\itshape \color{colorIPN}{7CM2} \par}
+	\vfill
+	{\large \color{colorIPN}{\today}\par}
+	\vfill
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+\listoffigures
+\pagebreak
+\listoftables
+\pagenumbering{arabic}
+\pagebreak
+
+\section{\color{colorIPN}{Introducción}}
+
+Cuando un proyecto de software crece, guardar copias de la carpeta con nombres distintos deja de funcionar: no se sabe qué cambió, quién lo cambió ni cuál es la versión buena. Un sistema de control de versiones resuelve esto al registrar cada cambio con su autor, fecha y descripción, y permite volver a cualquier punto anterior. Git es el sistema distribuido que se usa en la materia para versionar el proyecto \cite{progit}.
+
+Este reporte documenta la instalación de Git desde cero y su configuración inicial. Como el equipo de trabajo ya tenía Git en Windows, el proceso se realizó en una distribución Debian nueva sobre el Subsistema de Windows para Linux (WSL 2) en Windows 11 \cite{wsl}. Así se pudo mostrar el sistema sin Git, instalarlo y configurarlo sin alterar la instalación existente. Al terminar, la distribución temporal se eliminó.
+
+\section{\color{colorIPN}{Conceptos}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{3.5cm} | p{11.5cm}}\hline \hline
+		\textbf{Concepto} & \textbf{Definición} \\ \hline \hline
+		Control de versiones & Registro de los cambios de un conjunto de archivos a lo largo del tiempo. \\ \hline
+		Git & Sistema de control de versiones distribuido: cada copia del repositorio contiene toda su historia. \\ \hline
+		Repositorio & Carpeta cuyos cambios administra Git; su historia se guarda en \texttt{.git}. \\ \hline
+		Área de preparación & Lugar donde se eligen los cambios que formarán el siguiente commit. \\ \hline
+		Commit & Fotografía de los cambios preparados, con autor, fecha, mensaje e identificador único. \\ \hline
+		Rama & Línea de desarrollo independiente. En esta práctica se usó \texttt{main}. \\ \hline
+		Repositorio remoto & Copia alojada en un servidor, por ejemplo en GitHub, para respaldar y colaborar. \\ \hline
+		Gestor de paquetes & Programa que descarga e instala software; en Debian es \texttt{apt}. \\ \hline
+		WSL & Componente de Windows que permite ejecutar distribuciones de Linux. \\ \hline \hline
+	\end{tabular}
+	\caption{Conceptos utilizados en la práctica}
+\end{table}
+
+\section{\color{colorIPN}{Desarrollo}}
+
+\subsection{\color{colorESCOM}{Fuente de la instalación}}
+
+La página oficial indica que en Linux lo más sencillo es instalar Git con el gestor de paquetes de la distribución; para Debian el comando es \texttt{apt-get install git} \cite{gitscm} (Figura \ref{fig:descarga}).
+
+\captura{00_descarga_gitscm.png}{Página oficial \url{https://git-scm.com/install/linux}}{fig:descarga}
+
+\subsection{\color{colorESCOM}{Estado inicial}}
+
+Se verificó el sistema operativo y el núcleo. La orden \texttt{git -{}-version} devolvió \texttt{command not found}, lo que confirma que Git no estaba instalado (Figura \ref{fig:antes}).
+
+\captura{01_antes.png}{Debian 13 sobre WSL 2 sin Git}{fig:antes}
+
+\subsection{\color{colorESCOM}{Descarga e instalación}}
+
+Primero se actualizó la lista de paquetes con \texttt{apt-get update} y después se instaló Git. La salida se limitó a las últimas líneas, donde se observa la configuración del paquete \texttt{git} y sus dependencias (Figura \ref{fig:instalacion}).
+
+\captura{02_instalacion.png}{Instalación de Git con \texttt{apt-get}}{fig:instalacion}
+
+\subsection{\color{colorESCOM}{Configuración inicial}}
+
+Git guarda el nombre y el correo del autor en cada commit, por lo que se configuran antes de empezar. La opción \texttt{-{}-global} aplica el valor a todos los repositorios del usuario \cite{gitconfig}. También se fijó \texttt{main} como nombre de la rama inicial (Figura \ref{fig:config}).
+
+\captura{04_config.png}{Configuración global de Git}{fig:config}
+
+\subsection{\color{colorESCOM}{Comandos utilizados}}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{p{7.2cm} | p{7.8cm}}\hline \hline
+		\textbf{Comando} & \textbf{Función} \\ \hline \hline
+		\texttt{apt-get update} & Actualiza la lista de paquetes. \\ \hline
+		\texttt{apt-get install -y git} & Descarga e instala Git. \\ \hline
+		\texttt{git -{}-version} & Muestra la versión instalada. \\ \hline
+		\texttt{git config -{}-global user.name} & Define el nombre del autor. \\ \hline
+		\texttt{git config -{}-global user.email} & Define el correo del autor. \\ \hline
+		\texttt{git config -{}-global init.defaultBranch} & Define la rama inicial. \\ \hline
+		\texttt{git config -{}-global -{}-list} & Lista la configuración. \\ \hline
+		\texttt{git init} & Crea un repositorio. \\ \hline
+		\texttt{git add} & Prepara archivos para el commit. \\ \hline
+		\texttt{git commit -m} & Registra los cambios con un mensaje. \\ \hline
+		\texttt{git log -{}-oneline} & Muestra la historia resumida. \\ \hline
+		\texttt{git status} & Muestra el estado del repositorio. \\ \hline \hline
+	\end{tabular}
+	\caption{Comandos de la práctica}
+\end{table}
+
+\section{\color{colorIPN}{Resultados}}
+
+Git quedó instalado en la versión 2.47.3, paquete \texttt{1:2.47.3-0+deb13u1}, con el ejecutable en \texttt{/usr/bin/git} (Figura \ref{fig:version}). Es la versión que distribuye Debian 13, anterior a la 2.56.1 que anunciaba la página oficial como la más reciente.
+
+\captura{03_version.png}{Verificación de la instalación}{fig:version}
+
+Para comprobar el funcionamiento se creó el repositorio \texttt{practica}, se agregó un archivo \texttt{README.md} y se registró el primer commit. El historial lo muestra en la rama \texttt{main} y \texttt{git status} indica que no quedan cambios pendientes (Figura \ref{fig:prueba}).
+
+\captura{05_prueba.png}{Primer commit en el repositorio de prueba}{fig:prueba}
+
+\section{\color{colorIPN}{Conclusiones}}
+
+Instalar Git en Debian requiere pocos comandos porque el gestor de paquetes resuelve las dependencias. La versión de los repositorios de la distribución puede ser anterior a la publicada en el sitio oficial, así que conviene revisarla después de instalar.
+
+La configuración del nombre y el correo es el paso que identifica al autor de cada commit; sin ella el historial no sirve para saber quién hizo cada cambio. El recorrido de \texttt{init}, \texttt{add} y \texttt{commit} muestra la diferencia entre modificar un archivo, prepararlo y registrarlo, que es la base del trabajo en equipo para el proyecto de la materia. Usar una distribución temporal permitió repetir una instalación limpia sin afectar la herramienta que ya se usaba en el equipo.
+
+\section{\color{colorIPN}{Referencias bibliográficas}}
+\printbibliography[heading=none]
+
+\end{document}

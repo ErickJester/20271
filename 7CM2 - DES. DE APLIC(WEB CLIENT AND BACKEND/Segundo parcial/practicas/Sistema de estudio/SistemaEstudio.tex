@@ -1,0 +1,151 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{lmodern,graphicx,xcolor,tabularx,booktabs,enumitem,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{azul}{HTML}{14365C}
+\definecolor{rojo}{HTML}{B3261E}
+\definecolor{verde}{HTML}{2E6B3F}
+\definecolor{gris}{HTML}{F2F4F7}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\olvido}[1]{\textcolor{rojo}{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+{\LARGE\bfseries\color{azul} Sistema personal de estudio basado en evidencia}\par
+{\large Tema: Spring Security}\par
+Nombre: \rule{8cm}{0.4pt}\quad Boleta: \rule{3.5cm}{0.4pt}
+
+\section*{Parte 1. Diagnóstico y planificación}
+
+\subsection*{Calendario de repaso espaciado}
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Sesión} & \textbf{Fecha} & \textbf{Qué haré} \\
+\midrule
+Día 1 & 8 dic & Hoja en blanco, comparar con apuntes, crear las 4 tarjetas (40 min). \\
+Día 3 & 10 dic & Repasar las tarjetas sin mirar y escribir de memoria un \texttt{SecurityFilterChain} (30 min). \\
+Día 7 & 14 dic & Explicar en voz alta el recorrido de una petición y resolver casos de 401 contra 403 (30 min). \\
+Día 21 & 28 dic & Proteger una API pequeña desde cero y repetir la hoja en blanco para comparar (60 min). \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Plan de práctica intercalada}
+Subtemas: \textbf{A} autenticación, \textbf{B} autorización, \textbf{C} protección (contraseñas y CSRF).
+
+\begin{tabularx}{\textwidth}{lcY}
+\toprule
+\textbf{Día} & \textbf{Orden} & \textbf{Actividad} \\
+\midrule
+Lunes & A B C & Un concepto y una pregunta de cada uno. \\
+Martes & C A B & Configurar BCrypt, un usuario y una regla por rol. \\
+Miércoles & B C A & Casos: decidir si la respuesta es 200, 401 o 403. \\
+Jueves & A C B & Dibujar la cadena de filtros y ubicar cada subtema. \\
+Viernes & C B A & Corregir una configuración con errores. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Justificación:} si estudio un bloque entero de autorización, ya sé qué herramienta toca usar. Al mezclar, primero tengo que identificar si el problema es de identidad, de permisos o de protección, que es lo que pasa al depurar un error real. El orden cambia cada día para no memorizar la secuencia.
+
+\section*{Parte 2. Recuperación y explicación}
+
+\subsection*{Hoja en blanco}
+En un color, lo escrito de memoria; en otro, lo que olvidé al comparar con mis apuntes.
+
+\IfFileExists{hoja.jpg}{\begin{center}\includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{hoja.jpg}\end{center}}{\fbox{\parbox[c][9cm][c]{0.95\textwidth}{\centering Foto de la hoja en blanco}}}
+
+\textbf{Autoevaluación:}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule
+
+\subsection*{Cinco preguntas elaborativas}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{¿Por qué es cierto que la seguridad se aplica antes del controlador?} Porque Spring Security funciona como filtros del contenedor web. Una petición rechazada nunca llega a mi código, así que no tengo que repetir la validación en cada método.
+\item \textbf{¿Por qué es cierto que un hash es mejor que cifrar la contraseña?} Porque el cifrado se puede revertir con la llave y el hash no. Para validar basta con comprobar que lo escrito produce un resultado que coincide.
+\item \textbf{¿Por qué es cierto que dos usuarios con la misma contraseña tienen hashes distintos?} Porque BCrypt genera una sal aleatoria para cada una y la guarda dentro del propio hash. Así no sirven las tablas precalculadas.
+\item \textbf{¿Por qué es cierto que CSRF importa con sesiones por cookie?} Porque el navegador envía la cookie automáticamente, aunque la petición la provoque otro sitio. El token CSRF exige un dato que ese sitio no conoce. Si la API recibe el token en el encabezado y no usa cookies, ese riesgo no aplica.
+\item \textbf{¿Por qué es cierto que el orden de las reglas cambia el resultado?} Porque se usa la primera que coincide. Una regla general al principio taparía a las específicas; por eso \texttt{anyRequest()} va al final.
+\end{enumerate}
+
+\section*{Parte 3. Representación y ejemplos}
+
+\subsection*{Infografía}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+ caja/.style={draw=azul,very thick,rounded corners=4pt,fill=gris,text width=2.5cm,minimum height=2.4cm,align=center},
+ err/.style={draw=rojo,thick,rounded corners,text=rojo,align=center},
+ f/.style={-{Stealth[length=3mm]},very thick,azul}]
+\node[caja] (p) {\tikz{\draw[thick] (0,0) rectangle (0.8,0.5); \draw[thick] (0,0)--(0.4,0.28)--(0.8,0);}\\[3pt]\textbf{Petición}\\el cliente pide algo};
+\node[caja,right=7mm of p] (a) {\tikz{\draw[thick] (0,0.35) circle (0.18); \draw[thick] (-0.32,-0.15) arc (180:0:0.32);}\\[3pt]\textbf{Autenticación}\\¿Quién eres?};
+\node[caja,right=7mm of a] (z) {\tikz{\draw[thick] (0,0) circle (0.2); \draw[thick] (0.2,0)--(0.85,0) (0.65,0)--(0.65,-0.2) (0.82,0)--(0.82,-0.2);}\\[3pt]\textbf{Autorización}\\¿Qué puedes hacer?};
+\node[caja,right=7mm of z] (c) {\tikz{\draw[thick,fill=verde!25] (0,0) rectangle (0.7,0.5); \draw[thick] (0.12,0.5) arc (180:0:0.23);}\\[3pt]\textbf{Controlador}\\respuesta 200};
+\draw[f] (p)--(a);
+\draw[f] (a)--(z);
+\draw[f] (z)--(c);
+\node[err,below=9mm of a] (e1) {401\\no sé quién eres};
+\node[err,below=9mm of z] (e2) {403\\no tienes permiso};
+\draw[f,rojo] (a)--(e1);
+\draw[f,rojo] (z)--(e2);
+\node[draw=verde,very thick,rounded corners,fill=verde!10,below=4mm of e1.south east,align=center] {BCrypt cuida las contraseñas \quad|\quad CSRF cuida la sesión};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Ejemplos concretos y contraejemplos}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm}YYY}
+\toprule
+Concepto & \textbf{Ejemplo 1} & \textbf{Ejemplo 2} & \textbf{Contraejemplo} \\
+\midrule
+Autenticación & Mostrar la credencial en la entrada de la escuela. & Desbloquear el celular con la huella. & Entrar a una plaza pública: nadie pregunta quién eres. \\
+\addlinespace
+Autorización & El boleto de zona general no da acceso a VIP. & Un alumno ve su calificación pero no puede cambiarla. & Una llave maestra que abre todo a cualquiera que la tenga. \\
+\addlinespace
+Hash de contraseñas & Una huella identifica a la persona sin permitir reconstruirla. & Un licuado permite comparar la receta, pero no recuperar la fruta. & Anotar el NIP tal cual en una libreta. \\
+\addlinespace
+Protección CSRF & El banco pide un código nuevo para confirmar una transferencia. & Un formato válido solo con el folio que entregó la ventanilla. & Aceptar cualquier carta con tu nombre sin verificar quién la envió. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Parte 4. Sistema Leitner}
+
+\subsection*{Tarjetas}
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{N.} & \textbf{Pregunta} & \textbf{Respuesta} \\
+\midrule
+T1 & ¿Qué diferencia hay entre autenticación y autorización? & La primera verifica identidad; la segunda, permisos. \\
+\addlinespace
+T2 & ¿Qué código se devuelve sin autenticación y cuál sin permiso? & 401 y 403. \\
+\addlinespace
+T3 & ¿Qué hace \texttt{UserDetailsService}? & Carga al usuario por su nombre; no compara la contraseña. \\
+\addlinespace
+T4 & ¿Qué prefijo agrega \texttt{hasRole("ADMIN")}? & Busca la autoridad \texttt{ROLE\_ADMIN}. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Reglas:} caja 1 se repasa diario, caja 2 cada dos días y caja 3 cada semana. Un acierto sube la tarjeta una caja; un fallo la regresa a la caja 1. Todas empiezan en la caja 1.
+
+\subsection*{Registro}
+\renewcommand{\arraystretch}{2}
+\begin{tabularx}{\textwidth}{|l|Y|Y|Y|}
+\hline
+\textbf{Tarjeta} & \textbf{Día 1} & \textbf{Día 2} & \textbf{Día 3} \
+\hline
+T1 & & & \ \hline
+T2 & & & \ \hline
+T3 & & & \ \hline
+T4 & & & \ \hline
+\end{tabularx}
+
+\textbf{Estado final:}\par\vspace{14pt}\hrule
+
+\textbf{Notas:}\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule
+
+\section*{Reflexión final}
+¿Qué técnica te costó más y por qué?\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule\par\vspace{14pt}\hrule
+
+\end{document}
