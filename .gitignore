@@ -44,3 +44,13 @@ c7200_*_log.txt
 OneDrive_*.zip
 ~$*
 INDAUTOR/
+
+# Archivos de IDE y del sistema
+.idea/
+/.vscode/
+desktop.ini
+NUL
+local.properties
+
+# Zip crudo del Proyecto 3 (trae build y rutas locales); el zip de entrega limpio si se versiona
+**/proyecto/Proyecto 3.zip
